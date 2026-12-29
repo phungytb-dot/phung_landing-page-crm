@@ -1,0 +1,72 @@
+# phung_landing-page-crm
+
+Skill Codex tạo landing page tiếng Việt có form đăng ký, trang quản trị và báo cáo. Website dùng PHP Slim 4, Twig, SQLite, Tailwind CSS 4 và Alpine.js 3. Mỗi dự án bắt đầu với một tài khoản quản trị riêng và danh sách khách hàng trống.
+
+![Tổng quan quản trị với dữ liệu minh họa](docs/admin.png)
+
+*Ảnh dùng dữ liệu giả lập để minh họa các biểu đồ.* [Xem giao diện điện thoại](docs/mobile.png)
+
+## Cài trọn bộ một lần
+
+Máy cần internet trong lần tải đầu và Python 3.9 trở lên hoặc uv. Bộ cài lấy ba repo từ GitHub ở commit cố định, đối chiếu SHA-256 của cây tệp và cài các thư mục cần thiết vào `~/.agents/skills`. Không cần tải từng repo bằng tay.
+
+**Windows** — [Tải ZIP](https://github.com/phungytb-dot/phung_landing-page-crm/archive/refs/heads/main.zip), giải nén toàn bộ, mở thư mục có README rồi nhấp đúp `Cai-dat-Windows.cmd`.
+
+**macOS / Linux** — Giải nén rồi mở terminal trong thư mục có README và chạy `python3 scripts/install.py`. Nếu dùng Git, có thể cài bằng các lệnh sau.
+
+```sh
+git clone https://github.com/phungytb-dot/phung_landing-page-crm.git
+cd phung_landing-page-crm
+python3 scripts/install.py
+python3 scripts/install.py --check
+```
+
+Trên Windows dùng `py -3` thay cho `python3`. Nếu dùng uv, chạy `uv run --no-project --python 3.11 scripts/install.py`. Để giới hạn cài đặt cho một dự án, truyền `--skills-dir /duong/dan/du-an/.agents/skills` cho cả hai lệnh. Chép riêng SKILL.md sẽ bỏ qua bộ cài tự động.
+
+| Thành phần | Phần được cài | Mục đích |
+|---|---|---|
+| Landing Page CRM | 1 skill và bộ khởi tạo | Dựng dự án PHP, website và quản trị |
+| [UI UX Pro Max](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill) | 1 skill, dữ liệu và script | Thiết kế, đánh giá giao diện |
+| [BMAD Method](https://github.com/bmad-code-org/BMAD-METHOD) | 25 thư mục Core Tools và Method | Phân tích yêu cầu, kiến trúc, kế hoạch |
+| [Superpowers](https://github.com/obra/superpowers) | 15 skill | Lập trình, kiểm thử, sửa lỗi và review |
+
+Bộ cài giữ nguyên các skill đã có, kể cả phiên bản đã tùy chỉnh. Nếu một thư mục trùng tên thiếu tệp cần thiết, kiểm tra thông báo và sao lưu trước khi thay thế. Chạy lại để bổ sung phần còn thiếu. Xem phiên bản đã ghim trong [scripts/install.py](scripts/install.py). Không cài hook toàn máy. BMAD cần [uv](https://docs.astral.sh/uv/) khi chạy các công cụ riêng và có thể cần `$bmad setup` trong dự án cụ thể. Bản mẫu PHP chạy độc lập sau khi đã cài.
+
+## Dùng trong Codex
+
+Mở một cuộc trò chuyện Codex mới trong thư mục làm việc. Nếu chưa thấy skill, khởi động lại Codex.
+
+```text
+$landing-page-crm Tạo trang đăng ký học tiếng Anh giao tiếp cho người đi làm.
+Dùng thương hiệu An Nhiên. Thu tên, điện thoại và lời nhắn.
+Cho admin lọc theo nguồn quảng cáo, hẹn gọi lại và xuất CSV.
+Chạy thử trên máy và kiểm tra từ lúc gửi form đến lúc xem trong admin.
+```
+
+## Chạy mẫu trực tiếp
+
+Cần PHP 8.3 trở lên trong dòng 8.x, bật pdo_sqlite, mbstring, session và zip. Trình cài skill không cài PHP, Node.js hoặc thay cấu hình máy. Thư viện Composer và CSS, JS, font đã có sẵn. Chỉ cần npm khi biên dịch lại Tailwind.
+
+```sh
+php scripts/create.php --check
+php scripts/create.php du-an-moi
+cd du-an-moi
+python3 tests/smoke.py
+php -S 127.0.0.1:8080 -t public public/index.php
+```
+
+Mở [landing page](http://127.0.0.1:8080/) hoặc [quản trị](http://127.0.0.1:8080/admin). Lưu mật khẩu ở `storage/first-login.txt` vào nơi riêng trước lần đăng nhập thành công đầu tiên. File tự xóa sau lần đăng nhập đó. Dừng máy chủ bằng Ctrl+C. Tùy chỉnh nội dung trong `config/site.json`. Chỉ dùng máy chủ PHP tích hợp để thử cục bộ.
+
+## Làm việc trong admin
+
+- **Tổng quan** có lượt xem, lượt đăng ký, số đã chốt, tỷ lệ chốt, so sánh kỳ, biểu đồ ngày, tỷ trọng từng nguồn và đăng ký gần đây.
+- **Khách hàng** hỗ trợ thêm, sửa, tìm kiếm, lọc, sắp xếp, phân trang, ghi chú, giá trị giao dịch, gọi điện, email và xuất CSV theo bộ lọc.
+- **Lịch gọi lại** có danh sách hôm nay và quá hạn. Biểu tượng chuông dẫn đến cuộc gọi trễ hạn.
+- **Báo cáo** có số điện thoại khác nhau, số lần gửi form, tỷ lệ gửi trên lượt xem, trạng thái, giá trị đã chốt, phân tích theo nguồn, chiến dịch, kênh, mẫu quảng cáo và từng ngày.
+- **Thùng rác** hỗ trợ khôi phục. **Cài đặt** cho phép đổi mật khẩu.
+
+Lượt xem tính cả tải lại. Tỷ lệ chốt tính theo trạng thái hiện tại của đăng ký tạo trong kỳ, theo giờ Việt Nam. Giá trị do admin nhập, không đối soát giao dịch. Xem [định nghĩa chỉ số và lưu ý triển khai](assets/starter/HUONG-DAN.md). Khi triển khai, chỉ phục vụ thư mục `public/` qua HTTPS. Không đưa dữ liệu khách hàng, bản sao lưu hoặc mật khẩu lên Git.
+
+## Thư viện đi kèm
+
+Giấy phép của Alpine, Vue, Tailwind, Inter và Lucide nằm trong [licenses](assets/starter/licenses). Thư viện PHP kèm giấy phép tương ứng trong `assets/vendor.zip`. Mỗi bộ skill tải về giữ thông tin giấy phép của repo gốc.

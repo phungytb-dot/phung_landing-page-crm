@@ -1,0 +1,104 @@
+"""Run with python tests/smoke.py. Only a temporary copy receives test data."""
+import http.cookiejar, json, os, pathlib, re, shutil, socket, subprocess, tempfile, time
+import urllib.error, urllib.request, urllib.parse
+root = pathlib.Path(__file__).resolve().parents[1]
+php = os.environ.get("PHP_BINARY") or shutil.which("php")
+if not php:
+    raise SystemExit("Set PHP_BINARY to the PHP executable")
+if os.name == "nt" and php.lower().endswith((".cmd", ".bat")):
+    php = subprocess.check_output([php, "-r", "echo PHP_BINARY;"], text=True).strip()
+with tempfile.TemporaryDirectory(prefix="lp-check-") as folder:
+    dest = pathlib.Path(folder)
+    for part in ["public", "src", "resources", "vendor", "bin", "config"]:
+        shutil.copytree(root / part, dest / part)
+    subprocess.run([php, "bin/admin.php"], cwd=dest, check=True, stdout=subprocess.DEVNULL)
+    password = (dest/"storage"/"first-login.txt").read_text().strip()
+    with socket.socket() as s:
+        s.bind(("127.0.0.1", 0))
+        addr = "127.0.0.1:" + str(s.getsockname()[1])
+    client = urllib.request.build_opener(urllib.request.ProxyHandler({}), urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar()))
+    def req(path, data=None, code=200):
+        try:
+            response = client.open("http://"+addr+path, None if data is None else urllib.parse.urlencode(data).encode(), timeout=6)
+        except urllib.error.HTTPError as e:
+            response = e
+        with response:
+            body = response.read().decode()
+            assert response.status == code, (path, response.status, body[:180])
+            return body
+    def token(page):
+        return re.search(r'name="_csrf" value="([a-f0-9]+)"', page)[1]
+    with (dest/"server.log").open("w") as log:
+        proc = subprocess.Popen([php, "-S", addr, "-t", "public", "public/index.php"], cwd=dest, stdout=log, stderr=log)
+        try:
+            for i in range(60):
+                try:
+                    page = req("/")
+                    break
+                except urllib.error.URLError:
+                    time.sleep(.1)
+            else:
+                raise RuntimeError("PHP startup failed")
+            csrf = token(page)
+            req("/app.css")
+            req("/alpine.js")
+            req("/app.js")
+            req("/storage/database.sqlite", code=404)
+            req("/storage/first-login.txt", code=404)
+            req("/admin/export", code=403)
+            req("/admin/1", {"_csrf":csrf, "status":"won"}, 403)
+            req("/api/leads", {}, 403)
+            lead = dict(_csrf=csrf, name="=1+1 <b>Lan</b>", phone="invalid", email="", consent="1", utm_source="demo", utm_campaign="tháng 6")
+            req("/api/leads", lead, 422)
+            lead["phone"]="0901234567"
+            assert json.loads(req("/api/leads", lead, 201))["ok"]
+            req("/api/leads", lead, 200)
+            assert "name=\"password\"" in req("/admin")
+            req("/admin/login", dict(_csrf=csrf, password="incorrect"), 401)
+            inbox = req("/admin/login", dict(_csrf=csrf, password=password))
+            assert '0901234567' in inbox and "&lt;b&gt;" in inbox and "<b>Lan" not in inbox
+            assert not (dest/"storage"/"first-login.txt").exists()
+            csrf = token(inbox)
+            assert "0901234567" not in req("/admin?q=missing")
+            req("/admin/1", {"status":"won"}, 403)
+            assert "Đã gọi" in req("/admin/1", dict(_csrf=csrf, status="won", note="Đã gọi"))
+            assert "0901234567" not in req("/admin?status=new")
+            csv = req("/admin/export?status=won")
+            assert csv.count("0901234567")==1 and "'=1+1" in csv and "tháng 6" in csv
+            # Exercises a second cohort across the UTC+7 day boundary.
+            import sqlite3
+            con=sqlite3.connect(dest/'storage/database.sqlite')
+            for phone,status,ts in [('0988777666','won','2025-02-01 17:00:00'),('0988777666','new','2025-02-02 16:59:59'),('0988999999','contact','2025-02-02 17:00:00')]:
+                con.execute("INSERT INTO leads(name,phone,email,message,utm_source,status,created_at) VALUES('Test',?,'','','ref',?,?)",(phone,status,ts))
+            con.commit()
+            con.close()
+            scope='from=2025-02-02&to=2025-02-02&source=ref'
+            report=req('/admin?tab=reports&'+scope)
+            assert 'data-total="2"' in report and 'data-unique="1"' in report and 'data-rate="50"' in report
+            assert req('/admin/export?'+scope).count('0988777666')==2
+            assert '0988999999' not in req('/admin/export?'+scope)
+            req('/admin?tab=reports&from=2025-02-30',code=422)
+            req('/admin/2',dict(_csrf=csrf,status='won',note='abc',amount='1500000'))
+            assert '1.500.000' in req('/admin?tab=reports&'+scope)
+            req('/admin/2/trash',dict(_csrf=csrf))
+            assert 'data-total="1"' in req('/admin?tab=reports&'+scope)
+            assert '0988777666' in req('/admin?tab=trash')
+            req('/admin/2/restore',dict(_csrf=csrf))
+            assert 'data-total="2"' in req('/admin?tab=reports&'+scope)
+            req('/admin/new',dict(_csrf=csrf,name='Mai',phone='0901234444',status='later',due='2026-04-05T14:30'))
+            assert '0901234444' in req('/admin?tab=tasks')
+            assert '0901234444' not in req('/admin/export?source=demo')
+            assert 'data-views="1"' in req('/admin?tab=reports')
+            req('/admin/password',dict(_csrf=csrf,current='bad',password='x'*20,confirm='x'*20),422)
+            req('/admin/password',dict(_csrf=csrf,current=password,password='x'*20,confirm='x'*20))
+            csrf=token(req('/admin'))
+            req("/admin/logout", dict(_csrf=csrf))
+            req("/admin/export", code=403)
+            print("PASS metrics, UTC+7, trash/restore, follow-up, password, form, validation, duplicates, privacy, auth, CSRF, filters, notes, CSV, logout")
+        except Exception:
+            log.flush()
+            print((dest/"server.log").read_text(errors="replace")[-1600:])
+            raise
+        finally:
+            proc.terminate()
+            proc.wait(timeout=10)

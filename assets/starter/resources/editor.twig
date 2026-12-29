@@ -1,0 +1,29 @@
+{% import 'ui.twig' as ui %}
+{% set trash=tab=='trash' and id!='new' %}
+<dialog class="drawer" id="editor-{{id}}">
+<div class="line"><h2>{{id=='new'?'Thêm khách hàng':'Hồ sơ khách hàng'}}</h2><button type="button" class="sq" data-close aria-label="Đóng">{{ui.icon('x')}}</button></div>
+{% if id!='new' %}
+<div class="contact"><strong>{{l.name}}</strong>
+<div class="flex gap-3 flex-wrap"><a href="tel:{{l.phone}}" class="link">{{ui.icon('phone')}}{{l.phone}}</a>
+{% if l.email %}<a class="link" href="mailto:{{l.email}}">{{ui.icon('mail')}}{{l.email}}</a>{% endif %}</div>
+<p class="muted">{{l.created_at|date('d/m/Y H:i','Asia/Ho_Chi_Minh')}} · {{l.utm_source ?: 'Không gắn UTM'}}</p>
+<details><summary>Thông tin chiến dịch</summary>
+<p>Nguồn · {{l.utm_source ?: '—'}}</p><p>Kênh · {{l.utm_medium ?: '—'}}</p>
+<p>Chiến dịch · {{l.utm_campaign ?: '—'}}</p><p>Nội dung · {{l.utm_content ?: '—'}}</p>
+<p>Đồng ý liên hệ · {{l.consent_at?l.consent_at|date('d/m/Y H:i','Asia/Ho_Chi_Minh'):'Chưa ghi nhận'}}</p></details></div>{% endif %}
+<form method="post" action="/admin/{{id}}?{{qs}}&page={{page|default(1)}}" data-save>
+{{ui.csrf(csrf)}}
+<fieldset class="grid gap-4" {{trash?'disabled'}}>
+<label>Họ tên<input name="name" required maxlength="100" value="{{l.name}}"></label>
+<label>Điện thoại<input name="phone" type="tel" required maxlength="24" value="{{l.phone}}"></label>
+<label>Email<input name="email" type="email" maxlength="254" value="{{l.email}}"></label>
+<label>Lời nhắn<textarea name="message" rows="2" maxlength="1500">{{l.message}}</textarea></label>
+<label>Trạng thái<select name="status">{% for key,v in states %}<option value="{{key}}" {{l.status==key?'selected'}}>{{v}}</option>{% endfor %}</select></label>
+<label>Hẹn gọi lại · giờ Việt Nam<input name="due" type="datetime-local" value="{{l.due}}"></label>
+<label>Giá trị giao dịch · VND<input name="amount" type="number" min="0" max="999999999999" value="{{l.amount|default(0)}}"></label>
+<label>Ghi chú nội bộ<textarea name="note" rows="3" maxlength="2000">{{l.note}}</textarea></label>
+</fieldset>
+<p role="alert" class="danger"></p>
+{% if not trash %}<button class="btn primary w-full mt-4">{{id=='new'?'Thêm khách hàng':'Lưu thay đổi'}}</button>{% endif %}</form>
+{% if id!='new' %}<form method="post" class="mt-3" action="/admin/{{id}}/{{trash?'restore':'trash'}}?{{qs}}&page={{page}}" {{trash?'':'data-trash'}}>{{ui.csrf(csrf)}}<button class="btn w-full {{trash?'primary':'danger'}}">{{ui.icon(trash?'rotate-ccw':'trash-2')}}{{trash?'Khôi phục':'Chuyển vào thùng rác'}}</button></form>{% endif %}
+</dialog>

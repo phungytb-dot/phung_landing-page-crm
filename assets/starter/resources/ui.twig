@@ -1,0 +1,6 @@
+{% macro icon(name) %}<svg class="ico" aria-hidden="true"><use href="#i-{{name}}"/></svg>{% endmacro %}
+{% macro brand(name) %}<a href="/admin" class="brand"><svg viewBox="0 0 36 36" width="35" height="35" aria-hidden="true"><rect x="1" y="1" width="34" height="34" rx="10" fill="#4545df"/><path d="M8 23V13h5v10zm8 4V9h5v18zm8-4V13h5v10z" fill="white" transform="skewX(-10) translate(3 0)"/></svg>{{ name }}</a>{% endmacro %}
+{% macro csrf(token) %}<input type="hidden" name="_csrf" value="{{token}}">{% endmacro %}
+{% macro num(value) %}{{ value|number_format(0,',','.') }}{% endmacro %}
+{% macro percent(value) %}{{ value is null ? '—' : (value|replace({'.':','}) ~ '%') }}{% endmacro %}
+{% macro state(key,text) %}<span class="pill {{key}}"><i></i>{{text}}</span>{% endmacro %}

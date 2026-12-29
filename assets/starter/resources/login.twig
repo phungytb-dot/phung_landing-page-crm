@@ -1,0 +1,16 @@
+{% extends 'frame.twig' %}
+{% import 'ui.twig' as ui %}
+{% block title %}Đăng nhập{% endblock %}
+{% block content %}
+<main class="sign-in">
+<form action="/admin/login" method="post" class="box grid gap-5">
+{{ui.brand(site.brand)}}
+<div><h1>Đăng nhập quản trị</h1><p class="muted mt-2">Quản lý đăng ký và theo dõi hiệu quả chiến dịch.</p></div>
+{% if error %}<p class="danger" role="alert">{{ error }}</p>{% endif %}
+{{ui.csrf(csrf)}}
+<label>Mật khẩu<input type="password" name="password" required autocomplete="current-password"></label>
+<button class="btn primary">Đăng nhập {{ui.icon('arrow-right')}}</button>
+<a class="link text-center" href="/">Quay về trang chủ</a>
+</form>
+</main>
+{% endblock %}

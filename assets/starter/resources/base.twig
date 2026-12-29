@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}{{ site.title }}{% endblock %} · {{ site.brand }}</title>
+<link rel="stylesheet" href="/app.css">
+<script defer src="/app.js"></script><script defer src="/alpine.js"></script>
+</head>
+<body>
+<header class="wrap flex items-center justify-between gap-4 py-5">
+<a class="flex gap-2 items-center font-bold text-xl tracking-tight" href="/">
+<svg width="32" height="32" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><path d="M0 14h13L7 1h8l4 10L24 1h8l-8 14 8 1v6h-9l4 9h-8l-4-9-6 9H0l8-11H0z"/></svg>{{ site.brand }}</a>
+{% block nav %}{% endblock %}
+</header>
+<main>{% block main %}{% endblock %}</main>
+<footer class="wrap py-10 text-sm font-bold">{{ site.brand }}</footer>
+</body></html>

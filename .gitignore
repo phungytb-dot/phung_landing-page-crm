@@ -1,0 +1,13 @@
+**/__pycache__/
+*.pyc
+.env
+.env.*
+*.sqlite*
+*.db
+**/storage/
+**/vendor/
+**/node_modules/
+*.log
+first-login.txt
+admin.hash
+.DS_Store

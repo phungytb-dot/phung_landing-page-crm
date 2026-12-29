@@ -1,0 +1,21 @@
+{
+  "brand": "Xưởng Số",
+  "title": "Tự tay làm website đầu tiên",
+  "intro": "Workshop Vibe Coding",
+  "headline": "Tự tay làm",
+  "highlight": "website đầu tiên.",
+  "description": "Cùng AI biến ý tưởng của bạn thành một trang web có thể nhận đăng ký và quản lý khách hàng.",
+  "cta": "Nhận lịch học",
+  "form_title": "Đăng ký nhận lịch",
+  "purpose": "Tôi đồng ý để Xưởng Số dùng thông tin này để liên hệ về workshop.",
+  "section": "Bạn sẽ làm được gì?",
+  "benefits": [
+    ["Viết yêu cầu cho AI", "Từ một ý tưởng, xác định người đọc, nội dung chính và hành động bạn muốn họ thực hiện."],
+    ["Dựng trang giới thiệu", "Tạo bố cục, chọn màu và kiểm tra giao diện trên điện thoại lẫn máy tính."],
+    ["Nhận đăng ký thật", "Nối form với dữ liệu, gửi thử một đăng ký và tìm lại trong trang quản trị."]
+  ],
+  "faq": [
+    ["Cần biết lập trình trước không?", "Bạn có thể bắt đầu từ một trang mẫu và thực hành chỉnh từng phần cùng AI."],
+    ["Cần chuẩn bị gì?", "Một máy tính và một ý tưởng cho sản phẩm, dịch vụ hoặc lớp học bạn muốn giới thiệu."]
+  ]
+}

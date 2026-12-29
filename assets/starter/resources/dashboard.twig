@@ -1,0 +1,58 @@
+{% import 'ui.twig' as ui %}
+<section class="kpis" data-total="{{stats.total}}" data-unique="{{stats.phones}}" data-rate="{{stats.rate}}" data-views="{{stats.views}}" data-series="{{series|json_encode}}">
+{% for key,meta in {'views':['Lượt xem trang','eye','blue'],'total':['Lượt đăng ký','users-round','violet'],'won':['Đã chốt','user-round-check','green'],'rate':['Tỷ lệ chốt','target','orange']} %}
+{% set val=stats[key] %}{% set old=prev[key] %}
+<div class="box kpi {{meta[2]}}">
+<div class="flex items-center gap-2"><span class="token">{{ui.icon(meta[1])}}</span>{{meta[0]}}</div>
+<div class="line"><strong>{{key=='rate'?ui.percent(val):ui.num(val)}}</strong><svg class="spark" viewBox="0 0 104 40" data-key="{{key}}" aria-hidden="true"></svg></div>
+<div class="compare" title="Kỳ trước từ {{prior.from|date('d/m/Y')}} đến {{prior.to|date('d/m/Y')}} · {{key=='rate'?ui.percent(old):ui.num(old)}}">
+{% if old is not null and val is not null and (old or key=='rate') %}
+{% set change=key=='rate'?val-old:(val-old)*100/old %}
+<b class="{{change<0?'down':(change>0?'up':'')}}">{% if change!=0 %}{{ui.icon(change>0?'arrow-up-right':'arrow-down-right')}}{% endif %}{{ change|abs|round(1)|replace({'.':','}) }}{{key=='rate'?' đ.%':'%'}}</b> so với kỳ trước
+{% else %}{{old==0 and val?'Kỳ trước bằng 0':'Chưa đủ dữ liệu so sánh'}}{% endif %}
+</div></div>
+{% endfor %}
+</section>
+<div class="graphs">
+<section class="box pbox trend">
+<div class="line"><h2>Xu hướng đăng ký</h2>
+<select id="trendmode" aria-label="Chỉ số biểu đồ"><option value="total">Đăng ký</option><option value="views">Lượt xem</option></select></div>
+<div class="legend"><span><i></i><b id="series-label">Đăng ký</b></span><span id="secondary"><i></i>Đã chốt</span></div>
+<div id="plot" tabindex="0" role="group" aria-label="Biểu đồ theo ngày. Dùng phím mũi tên để xem số liệu."><div id="tooltip" hidden role="status"></div></div>
+</section>
+<section class="box pbox origins">
+<div class="line"><h2>Nguồn đăng ký</h2><a class="link" href="/admin?tab=reports&{{ctx}}#sources">Chi tiết {{ui.icon('arrow-right')}}</a></div>
+<div class="distribution">
+<div class="donut" role="img" aria-label="{{stats.total}} lượt đăng ký theo nguồn"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="51" stroke="#edf1f7" fill="none" stroke-width="14"/>
+{% set pos=0 %}{% for src in sources %}{% set part=src.total*100/stats.total %}
+<circle cx="60" cy="60" r="51" pathLength="100" fill="none" stroke-width="14" stroke="var(--c{{loop.index}})" stroke-dasharray="{{max(0.05,part-(part>1 and part<100?0.8:0))}} 100" stroke-dashoffset="-{{pos}}" transform="rotate(-90 60 60)"/>{% set pos=pos+part %}{% endfor %}</svg>
+<div><strong>{{ui.num(stats.total)}}</strong><small>Đăng ký</small></div>
+</div>
+<div class="source-list">
+{% for src in sources %}
+<a href="{{src.other?('/admin?tab=reports&'~ctx~'#sources'):('/admin?tab=leads&from='~f.from~'&to='~f.to~'&campaign='~(f.campaign|url_encode)~'&source='~((src.label==''?'~none':src.label)|url_encode))}}">
+<i style="background:var(--c{{loop.index}})"></i><span title="{{src.label}}">{{src.label==''?'Không gắn UTM':src.label}}</span><b>{{ui.num(src.total)}}</b><small>{{ui.percent(src.share)}}</small></a>
+{% else %}<p class="muted">Chưa có đăng ký trong kỳ này.</p>{% endfor %}
+</div></div></section>
+</div>
+{% if tab=='reports' %}
+<section class="box pbox">
+<h2>Kết quả trong kỳ</h2>
+<div class="details-grid">
+{% for label,value in {'Số điện thoại khác nhau':ui.num(stats.phones),'Đăng ký qua form':ui.num(stats.forms),'Gửi form / lượt xem':ui.percent(stats.submit),'Tổng giá trị đã chốt':ui.num(stats.revenue)~' ₫'} %}
+<div><small>{{label}}</small><strong>{{value}}</strong></div>{% endfor %}
+</div>
+<p class="muted explain">Lượt xem tính theo lần tải trang, gồm cả tải lại. Lượt đăng ký gồm form và nhập tay. Tỷ lệ chốt tính theo trạng thái hiện tại của các đăng ký phát sinh trong kỳ. Giá trị chốt do quản trị viên nhập, chưa đối soát thanh toán. Kỳ trước có cùng số ngày. Đ.% là điểm phần trăm.</p>
+</section>
+<section class="box pbox"><h2>Trạng thái chăm sóc</h2><div class="statuses">
+{% for key,name in states %}<a href="/admin?tab=leads&{{ctx}}&status={{key}}">{{ui.state(key,name)}}<strong>{{ui.num(statusCounts[key]??0)}}</strong></a>{% endfor %}</div></section>
+{% for key,title in {'utm_source':'Nguồn','utm_campaign':'Chiến dịch','utm_medium':'Kênh quảng cáo','utm_content':'Mẫu quảng cáo'} %}
+<section class="box" {{loop.first?'id="sources"'}}><div class="box-title"><h2>{{title}}</h2><small>{{key}}</small></div>
+<div class="scroll"><table><thead><tr><th>{{title}}</th><th>Đăng ký</th><th>Tỷ trọng</th><th>Đã chốt</th><th>Tỷ lệ chốt</th><th>Giá trị chốt</th></tr></thead>
+<tbody>{% for row in groups[key] %}<tr><td>{{row.label==''?'Không gắn UTM':row.label}}</td><td>{{ui.num(row.total)}}</td><td>{{ui.percent(row.share)}}</td><td>{{ui.num(row.won)}}</td><td>{{ui.percent(row.rate)}}</td><td>{{ui.num(row.revenue)}} ₫</td></tr>
+{% else %}<tr><td colspan="6">Chưa có dữ liệu.</td></tr>{% endfor %}</tbody></table></div></section>
+{% endfor %}
+<details class="box"><summary class="box-title">Số liệu từng ngày · UTC+7</summary><div class="scroll"><table><thead><tr><th>Ngày</th><th>Lượt xem</th><th>Đăng ký</th><th>Đã chốt</th><th>Tỷ lệ chốt</th></tr></thead><tbody>
+{% for point in series|reverse %}<tr><td>{{point.day}}</td><td>{{point.views}}</td><td>{{point.total}}</td><td>{{point.won}}</td><td>{{ui.percent(point.rate)}}</td></tr>{% endfor %}
+</tbody></table></div></details>
+{% endif %}

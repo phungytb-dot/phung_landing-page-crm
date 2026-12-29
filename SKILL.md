@@ -1,0 +1,40 @@
+---
+name: landing-page-crm
+description: "Tạo hoặc nâng cấp landing page thu khách hàng có form và admin xem dữ liệu, Mini CRM, quản lý lead hoặc đăng ký khóa học với PHP Slim, SQLite, Twig, Tailwind và Alpine.js. Dùng khi cần website chạy được, bộ khởi tạo dự án hoặc bài thực hành Vibe Coding có luồng đăng ký tới admin. Không dùng cho yêu cầu chỉ viết quảng cáo, trang tĩnh thuần túy hay CRM độc lập không liên quan landing page."
+---
+
+# Landing Page + Mini CRM
+
+Trả lời theo ngôn ngữ người dùng. Với yêu cầu tạo mới, bàn giao mã nguồn chạy được, kiểm thử luồng thật và đưa đường dẫn mở trang. Khi chỉ được hỏi cách làm hoặc đánh giá, trả lời đúng phạm vi. Không tự đăng lên hosting, gửi dữ liệu đi hay cài thêm skill trên máy.
+
+## Cài đặt trọn bộ
+
+Khi được yêu cầu cài đặt skill hoặc các bộ kỹ năng liên quan, chạy python "SKILL/scripts/install.py" từ bản đã giải nén (hoặc python3), sau đó thêm --check để kiểm tra. Thay SKILL bằng đường dẫn tuyệt đối của thư mục chứa file này. Bộ cài tự tải ba repo ở phiên bản xác định, kiểm tra nội dung và chỉ thêm các skill còn thiếu vào ~/.agents/skills. Không sửa bản có sẵn, không cài thêm vào một thư mục skill thứ hai khi đã đủ. Nếu không có mạng, mô tả phần chưa cài và cách thử lại. Người chỉ yêu cầu làm web có thể dùng bản mẫu ngay.
+
+## Xác định phạm vi
+
+- Đọc yêu cầu, chỉ dẫn dự án và cây thư mục. Nếu đã có ứng dụng, giữ stack và dữ liệu hiện có, chỉ sửa phần được yêu cầu. Không chạy bộ khởi tạo lên ứng dụng đã có.
+- Xác định sản phẩm, người xem, CTA, trường cần thu và thao tác của admin từ ngữ cảnh. Chỉ hỏi nếu thiếu thông tin cản trở công việc. Nếu chỉ gọi skill, làm demo tiếng Việt về workshop Vibe Coding và nói rõ đây là dữ liệu mẫu. Khi có ngành cụ thể, viết lại toàn bộ nội dung theo ngành đó.
+- Mặc định một trang và một admin, họ tên và điện thoại bắt buộc, email và lời nhắn tùy chọn, đồng ý liên hệ, UTM, tìm kiếm, lọc, thêm và sửa hồ sơ, ghi chú, trạng thái, lịch gọi lại, giá trị giao dịch, thùng rác, khôi phục, đổi mật khẩu, phân trang và CSV. Điều chỉnh theo yêu cầu. Chỉ thêm tính năng như phân quyền, thanh toán hoặc tích hợp ngoài khi cần.
+- Đọc [workflow](references/workflow.md) để chọn phần tương ứng của BMAD, UI UX Pro Max và Superpowers. Nếu thiếu một hoặc cả ba, áp dụng quy trình tại chỗ trong tài liệu đó. Không yêu cầu cài thêm hay chờ thiết lập chỉ để chạy mẫu.
+
+## Tạo dự án mới
+
+Thay SKILL bằng đường dẫn tuyệt đối của thư mục chứa file này, NEW bằng thư mục con mới trong vùng làm việc của người dùng. Không tạo dữ liệu trong thư mục skill. Dùng đường dẫn đã đặt trong dấu nháy kể cả khi có khoảng trắng.
+
+    php "SKILL/scripts/create.php" --check
+    php "SKILL/scripts/create.php" "NEW"
+
+Bộ khởi tạo dùng PHP 8.3+ dòng 8.x, pdo_sqlite, mbstring, session và zip. Đã kèm thư viện PHP cùng CSS và JS biên dịch sẵn. Không cần internet cho bản mẫu. Nếu thiếu môi trường đọc mục dự phòng trong workflow. Bộ khởi tạo từ chối thư mục đã tồn tại. Khi người dùng yêu cầu ngay thư mục trống hiện tại, tạo ở thư mục tạm rồi chép vào đích sau khi kiểm tra xung đột kể cả file ẩn.
+
+## Admin và thống kê
+
+Giữ giao diện admin tiếng Việt trực quan trong assets/starter. Dùng layout có điều hướng, KPI, biểu đồ thời gian và cơ cấu nguồn, bộ lọc ngày, bảng khách hàng và ngăn chi tiết. Đọc assets/starter/HUONG-DAN.md cho công thức. Kiểm tra trang tổng quan, khách hàng, lịch gọi lại, báo cáo, thùng rác và cài đặt ở ít nhất một màn hình nhỏ và một màn hình lớn. Báo cáo phải bám dữ liệu SQLite, phân biệt lượt xem, số điện thoại khác nhau và số đăng ký. Kiểm tra lọc, so sánh kỳ, tỷ lệ gửi form và chốt, UTM, giá trị đã chốt, trạng thái không có dữ liệu và xuất CSV. Khi sửa giao diện, xem cả public/admin.css, public/admin.js và các template Twig. Không chèn dữ liệu demo vào ứng dụng bàn giao.
+
+## Hoàn thiện
+
+1. Chỉnh NEW/config/site.json gồm thương hiệu, tiêu đề, lời hứa cụ thể, CTA, mục đích liên hệ, lợi ích và FAQ. Không bịa đánh giá, bằng chứng, học phí, cam kết hay số liệu. Với sản phẩm mới, tùy biến bố cục, hình ảnh và kiểu chữ theo thương hiệu thay vì chỉ thay tên.
+2. Tùy chỉnh resources/*.twig và resources/app.css khi cần. Dùng npm ci và npm run build tại NEW khi đổi class, CSS hay nâng cấp Alpine. Bản đã biên dịch đủ để đổi nội dung JSON. Giữ tài nguyên cục bộ và kiểm tra dấu tiếng Việt. Thay đổi trường form phải đồng bộ validate, schema/migration, hiển thị, CSV và test.
+3. Từ NEW chạy python tests/smoke.py và kiểm tra giao diện theo workflow. Thử trên bản sao tạm để không làm mất mật khẩu lần đầu của người dùng hay làm bẩn dữ liệu thật.
+4. Khi cần xem ngay, từ NEW chạy php -S 127.0.0.1:8080 -t public public/index.php, chọn cổng trống khác khi cần. Chỉ báo đang chạy khi đã kiểm tra phản hồi. Giữ máy chủ xem trước cục bộ nếu người dùng cần truy cập. Không dùng máy chủ thử nghiệm làm production.
+5. Bàn giao liên kết thư mục, URL / và /admin nếu đang chạy, lệnh khởi động lại, vị trí storage/first-login.txt và HUONG-DAN.md của dự án. Nhắc lưu mật khẩu riêng trước khi đăng nhập lần đầu, không in bí mật vào chat. Nêu các giả định, kết quả đã kiểm tra và phần chưa kiểm tra. Khi triển khai thật, đọc checklist trong HUONG-DAN.md.

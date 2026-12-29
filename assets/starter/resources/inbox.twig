@@ -1,0 +1,37 @@
+{% import 'ui.twig' as ui %}
+{% if tab=='tasks' %}
+<div class="presets">{% for k,v in {'':'Tất cả lịch','today':'Hôm nay · '~counts.today,'late':'Quá hạn · '~counts.late} %}<a class="btn {{f.due==k?'chosen'}}" href="/admin?tab=tasks&due={{k}}">{{v}}</a>{% endfor %}</div>
+{% endif %}
+{% if not dashboard %}
+<form class="box pbox filters" action="/admin">
+<input type="hidden" name="tab" value="{{tab}}"><input type="hidden" name="due" value="{{f.due}}">
+<label>Tìm kiếm<input name="q" value="{{f.q}}" placeholder="Tên, email, điện thoại"></label>
+<label>Trạng thái<select name="status"><option value="">Tất cả</option>{% for k,v in states %}<option value="{{ k }}" {{f.status==k?'selected'}}>{{v}}</option>{% endfor %}</select></label>
+{% include 'utm.twig' %}
+<label>Đăng ký từ<input type="date" name="from" value="{{f.from}}"></label><label>Đến ngày<input type="date" name="to" value="{{f.to}}"></label>
+<label>Sắp xếp<select name="sort"><option value="">{{tab=='tasks'?'Sắp đến hạn':'Mới nhất'}}</option>{% for k,v in {'old':'Cũ nhất','name':'Tên A–Z','amount':'Giá trị cao nhất'} %}<option value="{{k}}" {{f.sort==k?'selected'}}>{{v}}</option>{% endfor %}</select></label>
+<div class="tools"><button class="btn primary">{{ui.icon('list-filter')}}Lọc</button><a class="btn" href="/admin?tab={{tab}}">Đặt lại</a></div>
+</form>
+{% endif %}
+<section class="box inbox">
+<div class="box-title"><h2>{{dashboard?'Đăng ký gần đây':(ui.num(count)~' kết quả')}}</h2>
+{% if dashboard %}<a class="link" href="/admin?tab=leads&{{ctx}}">Xem tất cả {{ui.icon('arrow-right')}}</a>
+{% else %}<small>Trang {{page}} / {{pages}}</small>{% endif %}</div>
+{% if items %}
+<table><thead><tr><th>Khách hàng</th><th>Điện thoại</th><th>Nguồn</th><th>Trạng thái</th><th>{{tab=='tasks'?'Lịch gọi lại':'Ngày đăng ký'}}</th><th aria-label="Thao tác"></th></tr></thead>
+<tbody>
+{% for l in items %}<tr id="lead-{{l.id}}">
+<td><button class="person" data-open="editor-{{l.id}}"><span class="avatar av{{l.id%5}}">{{l.initials}}</span><span>{{l.name}}<small>{{l.email}}</small></span></button></td>
+<td><a href="tel:{{l.phone}}">{{l.phone}}</a></td>
+<td class="source">{{l.utm_source==''?'Không gắn UTM':l.utm_source}}</td>
+<td>{{ui.state(l.status,states[l.status])}}</td>
+<td>{% if tab=='tasks' %}<span class="{{l.due<now?'danger':''}}">{{l.due|date('d/m/Y · H:i','UTC')}}{{l.due<now?' · Quá hạn':''}}</span>{% else %}{{l.created_at|date('d/m/Y · H:i','Asia/Ho_Chi_Minh')}}{% endif %}</td>
+<td><button class="sq" aria-label="Xem {{l.name}}" data-open="editor-{{l.id}}">{{ui.icon('chevron-right')}}</button></td>
+</tr>{% endfor %}
+</tbody></table>
+{% for l in items %}{% include 'editor.twig' with {'id':l.id} %}{% endfor %}
+{% else %}<div class="empty">{{ui.icon('users-round')}}<h2>{{tab=='tasks'?'Chưa có lịch hẹn':(tab=='trash'?'Thùng rác trống':'Chưa có đăng ký phù hợp')}}</h2>
+<p class="muted">{{tab=='tasks'?'Mở hồ sơ khách hàng để đặt lịch gọi lại.':'Thử thay đổi bộ lọc hoặc khoảng ngày.'}}</p></div>{% endif %}
+{% if pages>1 and not dashboard %}<div class="box-title">
+{% if page>1 %}<a class="btn" href="/admin?{{qs}}&page={{page-1}}">← Trước</a>{% endif %}{% if page<pages %}<a class="btn ml-auto" href="/admin?{{qs}}&page={{page+1}}">Tiếp →</a>{% endif %}
+</div>{% endif %}</section>

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Landing Page + Mini CRM"
+  short_description: "Tạo landing page có form và trang quản trị khách hàng"
+  default_prompt: "Dùng $landing-page-crm tạo landing page đăng ký khóa học, kèm trang admin và chạy thử trên máy."
