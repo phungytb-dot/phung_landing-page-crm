@@ -1,5 +1,7 @@
 # Chạy nhanh
 
+Nếu dùng Codex, xem [hướng dẫn viết prompt để chỉnh trang, chạy thử và triển khai](https://github.com/phungytb-dot/phung_landing-page-crm/blob/main/references/PROMPTS.md). Với dự án đã tạo, bắt đầu từ mục chỉnh trang hiện có.
+
 Sau khi đăng nhập, mở **Bắt đầu** để tạo nháp qua [phiếu triển khai](#phiếu-triển-khai) và xem dữ liệu mẫu theo ngành.
 
 Yêu cầu PHP 8.3 trở lên với pdo_sqlite, mbstring và session. Từ thư mục dự án, chạy

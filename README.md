@@ -2,6 +2,19 @@
 
 Skill Codex tạo landing page tiếng Việt có form đăng ký, trang quản trị và báo cáo. Website dùng PHP Slim 4, Twig, SQLite, Tailwind CSS 4 và Alpine.js 3. Mỗi dự án bắt đầu với một tài khoản quản trị riêng và danh sách khách hàng trống.
 
+**[Hướng dẫn viết prompt cho Codex · Cài đặt, sử dụng và triển khai hosting](references/PROMPTS.md)**
+
+Lần đầu dùng, mở Codex trong thư mục làm việc và dán [prompt cài đặt](references/PROMPTS.md#cai-dat). Sau khi cài, mở cuộc trò chuyện mới và thử ngay với prompt sau.
+
+```text
+$landing-page-crm Hãy giúp tôi tạo một trang thu đăng ký.
+Hỏi tôi từng nhóm tối đa 3 câu để làm rõ 7 thông tin cần thiết.
+Tạo dự án mới ngoài thư mục skill, lưu nội dung thành bản nháp và chạy thử trên máy.
+Gửi tôi link xem trước, trang quản trị và cách đăng nhập lần đầu. Chưa đưa lên mạng.
+```
+
+Đã có website? Chuyển thẳng đến [chỉnh trang hiện có](references/PROMPTS.md#chinh-sua) hoặc [triển khai lên hosting](references/PROMPTS.md#trien-khai).
+
 ![Tổng quan quản trị với dữ liệu minh họa](docs/admin.png)
 
 *Ảnh dùng dữ liệu giả lập để minh họa các biểu đồ.* [Xem giao diện điện thoại](docs/mobile.png)
@@ -71,10 +84,13 @@ Chạy thử trên máy và kiểm tra từ lúc gửi form đến lúc xem tron
 
 Cần PHP 8.3 trở lên trong dòng 8.x, bật pdo_sqlite, mbstring, session và zip. Trình cài skill không cài PHP, Node.js hoặc thay cấu hình máy. Thư viện Composer và CSS, JS, font đã có sẵn. Chỉ cần npm khi biên dịch lại Tailwind.
 
+Chạy từ thư mục repo chứa `scripts/`. Ví dụ tạo `du-an-moi` **ngang cấp** với repo. Chọn tên khác nếu thư mục đã tồn tại. Trên Windows thay `python3` bằng `py -3`.
+
 ```sh
 php scripts/create.php --check
-php scripts/create.php du-an-moi
-cd du-an-moi
+php scripts/create.php ../du-an-moi
+cd ../du-an-moi
+php bin/ready.php
 python3 tests/smoke.py
 php -S 127.0.0.1:8080 -t public public/index.php
 ```
@@ -83,9 +99,9 @@ Mở [landing page](http://127.0.0.1:8080/) hoặc [quản trị](http://127.0.0
 
 ## Tài khoản quản trị
 
-Dùng email riêng ngay khi tạo dự án bằng lệnh sau. Thay địa chỉ ví dụ bằng địa chỉ bạn quản lý.
+Dùng email riêng ngay khi tạo dự án bằng cách thay lệnh tạo ở trên bằng lệnh sau. Thay địa chỉ ví dụ bằng địa chỉ bạn quản lý.
 
-    php scripts/create.php du-an-moi --email=owner@example.org
+    php scripts/create.php ../du-an-moi --email=owner@example.org
 
 Email được lưu riêng trong storage/admin.email và độc lập với cấu hình SMTP. Để đổi địa chỉ trong Cài đặt, nhập email mới và xác nhận mật khẩu hiện tại. Hệ thống kiểm tra định dạng và thông tin đăng nhập, không gửi mã xác minh hộp thư.
 
