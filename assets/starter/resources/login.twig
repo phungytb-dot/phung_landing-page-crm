@@ -3,14 +3,16 @@
 {% block title %}Đăng nhập{% endblock %}
 {% block content %}
 <main class="sign-in">
-<form action="/admin/login" method="post" class="box grid gap-5">
+<form action="{{setupEmail?url_for('admin.first-email'):'/admin/login'}}" method="post" class="box grid gap-5">
 {{ui.brand(site.brand)}}
-<div><h1>Đăng nhập quản trị</h1><p class="muted mt-2">Quản lý đăng ký và theo dõi hiệu quả chiến dịch.</p></div>
+{% if setupEmail %}<div><h1>Đặt email quản trị</h1><p class="muted mt-2">Nhập email riêng hai lần và xác nhận bằng mật khẩu ban đầu. Sau khi lưu, dùng email này cùng mật khẩu để đăng nhập.</p></div>
+{% else %}<div><h1>Đăng nhập quản trị</h1><p class="muted mt-2">Quản lý đăng ký và theo dõi hiệu quả chiến dịch.</p></div>{% endif %}
 {% if error %}<p class="danger" role="alert">{{ error }}</p>{% endif %}
 {{ui.csrf(csrf)}}
 <label>Email quản trị<input type="email" name="email" maxlength="254" value="{{submitted|default('')}}" required autocomplete="username" inputmode="email" autocapitalize="none" spellcheck="false"></label>
+{% if setupEmail %}<label>Xác nhận email<input type="email" name="confirm_email" maxlength="254" required autocomplete="off" spellcheck="false"></label>{% endif %}
 <label>Mật khẩu<input type="password" name="password" required autocomplete="current-password"></label>
-<button class="btn primary">Đăng nhập {{ui.icon('arrow-right')}}</button>
+<button class="btn primary">{{setupEmail?'Lưu email quản trị':'Đăng nhập'}} {{ui.icon('arrow-right')}}</button>
 <a class="link text-center" href="/">Quay về trang chủ</a>
 </form>
 </main>

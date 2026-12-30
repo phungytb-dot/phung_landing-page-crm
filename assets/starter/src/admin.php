@@ -1,5 +1,26 @@
 <?php
 use Slim\Psr7\Response as Reply;
+// Explicit opt-in for upgrading an unused password-only local demo.
+$canSetup=PHP_SAPI==='cli-server' && in_array($_SERVER['REMOTE_ADDR']??'', ['127.0.0.1','::1'],true)
+    && is_file("$store/allow-first-email") && !file_exists("$store/admin.email")
+    && is_file("$store/first-login.txt") && $hash!=='';
+$twig->addGlobal('setupEmail',$canSetup);
+$app->post('/admin/first-email',function($req,$r) use($canSetup,$db,$hash,$store,$view){
+    if (!$canSetup) return result($r,403,'Chức năng thiết lập đã khóa.');
+    if (!allowed($db,'first-email',6)) return $view($r->withStatus(429),'login',['error'=>'Hãy thử lại sau 5 phút.']);
+    $p=(array)$req->getParsedBody();
+    $email=adminEmail($p['email']??null);
+    if ($email==='' || $email!==adminEmail($p['confirm_email']??null) ||
+        !password_verify(adminPassword($p['password']??null),$hash))
+        return $view($r->withStatus(401),'login',['error'=>'Kiểm tra email, phần xác nhận và mật khẩu ban đầu.','submitted'=>$email]);
+    $handle=@fopen("$store/admin.email",'xb');
+    if (!$handle) return result($r,409,'Không thể tạo email quản trị. Vui lòng tải lại.');
+    try { $ok=fwrite($handle,$email.PHP_EOL)===strlen($email.PHP_EOL); }
+    finally { fclose($handle); }
+    if (!$ok) return result($r,500,'Không lưu được email. Hãy kiểm tra quyền ghi.');
+    unlink("$store/allow-first-email");
+    return jump($r,'/admin/login');
+})->setName('admin.first-email');
 $app->get('/admin/login',fn($req,$r)=>$auth ? jump($r,'/admin') : $view($r,'login'));
 $app->post('/admin/login',function($req,$r) use($db,$view,$hash,$store,$account){
     if (!allowed($db,'login',10)) return $view($r->withStatus(429),'login',['error'=>'Vui lòng thử lại sau 5 phút.']);

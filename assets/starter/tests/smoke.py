@@ -40,6 +40,17 @@ with tempfile.TemporaryDirectory(prefix="lp-check-") as folder:
             else:
                 raise RuntimeError("PHP startup failed")
             csrf = token(page)
+            req('/admin/first-email',dict(_csrf=csrf,email="wrong@example.org",password=password),403)
+            # Simulate an unused, password-only demo upgraded on localhost.
+            (dest/'storage/admin.email').unlink()
+            (dest/'storage/allow-first-email').touch()
+            assert 'name="confirm_email"' in req('/admin/login')
+            req('/admin/first-email',dict(_csrf=csrf,email="owner@example.org",confirm_email="owner@example.org",password="bad"),401)
+            assert not (dest/'storage/admin.email').exists()
+            req('/admin/first-email',dict(_csrf=csrf,email="owner@example.org",confirm_email="owner@example.org",password=password))
+            assert not (dest/'storage/allow-first-email').exists()
+            req('/admin/export',code=403)
+            req('/admin/first-email',dict(_csrf=csrf,email="other@example.org",confirm_email="other@example.org",password=password),403)
             req("/app.css")
             req("/alpine.js")
             req("/app.js")
