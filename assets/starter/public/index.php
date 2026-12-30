@@ -45,7 +45,11 @@ function result(Response $r,int $code,string $message): Response {
     $r->getBody()->write(json_encode(['ok'=>$code<300,'message'=>$message],JSON_UNESCAPED_UNICODE|JSON_INVALID_UTF8_SUBSTITUTE));
     return $r->withHeader('Content-Type','application/json; charset=utf-8')->withStatus($code);
 }
+require $root.'/src/SmtpService.php';
+$smtp=new SmtpService($db,$twig,$store);
 $app=AppFactory::create();
+$routeParser=$app->getRouteCollector()->getRouteParser();
+$twig->addFunction(new \Twig\TwigFunction('url_for',fn(string $name)=>$routeParser->urlFor($name)));
 $app->get('/',function($req,$r) use($view,$db){
     $q=$req->getQueryParams();
     query($db,"INSERT INTO pageviews(day,source,campaign) VALUES(date('now','+7 hours'),?,?)

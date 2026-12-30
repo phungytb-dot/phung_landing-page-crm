@@ -1,0 +1,43 @@
+{% import 'ui.twig' as ui %}
+<div class="mail-grid" x-data="{changed:false}">
+<section class="box pbox">
+<div class="line"><h2>Cấu hình gửi thư</h2>{{ui.state(smtp.enabled?'won':'later',smtp.enabled?'Đã bật':'Đang tắt')}}</div>
+<form class="grid gap-4 mt-5" action="{{url_for('admin.smtp.save')}}" method="post" data-save @input="changed=true">
+{{ui.csrf(csrf)}}
+<label>Máy chủ SMTP<input name="host" placeholder="smtp.example.com" value="{{smtp.host}}" autocomplete="off" maxlength="253" required></label>
+<div class="mail-pair">
+<label>Mã hóa<select name="mode" @change="$refs.port.value=$event.target.value==='smtps'?465:587">
+<option value="starttls" {{smtp.mode=='starttls'?'selected'}}>STARTTLS</option>
+<option value="smtps" {{smtp.mode=='smtps'?'selected'}}>SMTPS / TLS</option>
+</select></label>
+<label>Cổng<input name="port" x-ref="port" type="number" min="1" max="65535" value="{{smtp.port|default(587)}}" required></label>
+</div>
+<label>Tên đăng nhập<input name="username" value="{{smtp.username}}" placeholder="Tài khoản SMTP" autocomplete="off" required></label>
+<label>Mật khẩu SMTP<input type="password" name="secret" autocomplete="new-password" {{smtp?'':'required'}} placeholder="{{smtp?'Để trống để giữ mật khẩu đã lưu':'Nhập mật khẩu SMTP hoặc mật khẩu ứng dụng'}}"></label>
+<label>Tên hiển thị<input name="sender_name" value="{{smtp.sender_name|default(site.brand)}}" required></label>
+<label>Email gửi<input name="sender" type="email" placeholder="sender@example.com" value="{{smtp.sender}}" required></label>
+<label>Email nhận thông báo<input name="recipient" type="email" placeholder="admin@example.com" value="{{smtp.recipient}}" required></label>
+<label class="mail-toggle"><input name="enabled" type="checkbox" value="1" {{smtp.enabled?'checked'}}>Báo cho quản trị viên khi có đăng ký mới</label>
+<p class="danger" role="alert"></p>
+<button class="btn primary">Lưu cấu hình</button>
+</form>
+</section>
+<div class="grid gap-4 content-start min-w-0">
+<section class="box pbox grid gap-4">
+<h2>Kiểm tra kết nối</h2>
+<p class="muted">Gửi một thư thử tới địa chỉ đã lưu. Bạn có thể thử trước khi bật thông báo.</p>
+{% if smtp %}<strong>{{smtp.recipient}}</strong>{% endif %}
+<p class="muted" x-show="changed" x-cloak>Hãy lưu thay đổi trước khi gửi thử.</p>
+<form method="post" action="{{url_for('admin.smtp.test')}}" data-save class="grid gap-2">
+{{ui.csrf(csrf)}}<button class="btn" :disabled="changed || {{smtp?'false':'true'}}" {{smtp?'':'disabled'}}>{{ui.icon('mail')}}Gửi email thử</button>
+<p class="danger" role="alert"></p></form>
+</section>
+<section class="box pbox"><h2>Nhật ký gửi gần đây</h2>
+{% for event in deliveries %}
+<div class="line mail-log"><div>{{event.lead_id?'Đăng ký #'~event.lead_id:'Thư thử'}}<br><small>{{event.created_at|date('d/m/Y · H:i','Asia/Ho_Chi_Minh')}}</small></div>
+{{ui.state(event.success?'won':'lost',event.success?'Đã tiếp nhận':'Lỗi gửi')}}</div>
+{% else %}<p class="muted mt-3">Chưa có lần gửi nào.</p>{% endfor %}
+</section>
+<p class="muted">Thư thông báo chỉ ghi mã đăng ký. Mở mục Khách hàng để xem thông tin liên hệ.</p>
+</div>
+</div>

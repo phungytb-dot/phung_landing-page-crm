@@ -27,6 +27,13 @@ function database(string $path): PDO {
                 PRAGMA user_version=2; COMMIT");
         } catch (Throwable $e) { $db->exec('ROLLBACK'); throw $e; }
     }
+    $db->exec("CREATE TABLE IF NOT EXISTS smtp_settings (
+        id INTEGER PRIMARY KEY CHECK (id=1), host TEXT, port INTEGER, mode TEXT, username TEXT,
+        sender TEXT, sender_name TEXT, recipient TEXT, sealed TEXT, enabled INTEGER NOT NULL DEFAULT 0
+    );
+    CREATE TABLE IF NOT EXISTS smtp_events (
+        id INTEGER PRIMARY KEY, lead_id INTEGER, success INTEGER NOT NULL, created_at TEXT DEFAULT CURRENT_TIMESTAMP
+    )");
     return $db;
 }
 function query(PDO $db, string $sql, array $params=[]): PDOStatement {

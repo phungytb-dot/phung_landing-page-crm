@@ -5,14 +5,26 @@ $app->post('/admin/login',function($req,$r) use($db,$view,$hash,$store){
     if (!allowed($db,'login',10)) return $view($r->withStatus(429),'login',['error'=>'Vui lòng thử lại sau 5 phút.']);
     if ($hash==='' || !password_verify(field((array)$req->getParsedBody(),'password'),$hash))
         return $view($r->withStatus(401),'login',['error'=>'Mật khẩu không đúng.']);
+    $afterLogin=($_SESSION['smtp_after_login']??false)?'/admin?tab=smtp':'/admin';
     session_regenerate_id(true);
     $_SESSION=['auth'=>hash('sha256',$hash),'last'=>time(),'csrf'=>bin2hex(random_bytes(24))];
     if (is_file("$store/first-login.txt")) unlink("$store/first-login.txt");
-    return jump($r,'/admin');
+    return jump($r,$afterLogin);
 });
 require __DIR__.'/analytics.php';
 require __DIR__.'/actions.php';
-$app->group('/admin',function($group) use($db,$view,$states,$store,$hash){
+$app->group('/admin',function($group) use($db,$view,$states,$store,$hash,$smtp){
+    $group->post('/smtp',function($req,$r) use($smtp){
+        try { $smtp->save((array)$req->getParsedBody()); }
+        catch (InvalidArgumentException $e) { return result($r,422,$e->getMessage()); }
+        catch (Throwable) { return result($r,500,'Không lưu được cấu hình. Kiểm tra OpenSSL và quyền ghi storage.'); }
+        return backToList($req,$r,'Đã lưu cấu hình SMTP','smtp');
+    })->setName('admin.smtp.save');
+    $group->post('/smtp/test',function($req,$r) use($smtp,$db){
+        if (!allowed($db,'smtp-test',6)) return result($r,429,'Hãy chờ 5 phút trước khi thử lại.');
+        if (!$smtp->send()) return result($r,502,'Máy chủ chưa nhận thư. Kiểm tra tên máy chủ, cổng, TLS, tài khoản và mật khẩu SMTP.');
+        return backToList($req,$r,'Máy chủ SMTP đã nhận thư thử. Hãy kiểm tra hộp thư.','smtp');
+    })->setName('admin.smtp.test');
     $group->post('/logout',function($req,$r){
         $_SESSION=[];
         session_destroy();
@@ -42,14 +54,14 @@ $app->group('/admin',function($group) use($db,$view,$states,$store,$hash){
         catch (InvalidArgumentException $e) {return result($r,422,$e->getMessage());}
         return csvDownload($db,$r,$f,$states);
     });
-    $group->get('',function($req,$r) use($db,$view,$states){
+    $group->get('',function($req,$r) use($db,$view,$states,$smtp){
         $q=$req->getQueryParams();
         try { $f=scope($q,$states); }
         catch (InvalidArgumentException $e) {return $view($r->withStatus(422),'admin',['invalid'=>$e->getMessage(),'tab'=>'home']);}
         $tab=$f['tab'];
         [$where,$values]=conditions($f);
         $summary=in_array($tab,['home','reports']);
-        $report=$summary?analytics($db,$f):[];
+        $report=$summary?analytics($db,$f):($tab==='smtp'?$smtp->dashboard():[]);
         $count=$report['stats']['total']??(int)query($db,'SELECT COUNT(*) FROM leads'.$where,$values)->fetchColumn();
         $pages=max(1,(int)ceil($count/20));
         $page=max(1,min($pages,(int)field($q,'page')));
@@ -59,7 +71,7 @@ $app->group('/admin',function($group) use($db,$view,$states,$store,$hash){
             default=>($tab==='tasks'?'due ASC,id':'created_at DESC,id DESC')
         };
         $size=$summary?6:20;
-        $items=in_array($tab,['settings','reports'])?[]:query($db,"SELECT * FROM leads$where ORDER BY $order LIMIT $size OFFSET $offset",$values)->fetchAll();
+        $items=in_array($tab,['settings','reports','smtp'])?[]:query($db,"SELECT * FROM leads$where ORDER BY $order LIMIT $size OFFSET $offset",$values)->fetchAll();
         foreach ($items as &$row){
             $parts=preg_split('/\s+/u',$row['name']);
             $row['initials']=mb_strtoupper(mb_substr($parts[0],0,1).(count($parts)>1?mb_substr(end($parts),0,1):''));
@@ -81,6 +93,9 @@ $app->group('/admin',function($group) use($db,$view,$states,$store,$hash){
     });
 })->add(function($req,$handler) use($auth){
     if ($auth) return $handler->handle($req);
-    if ($req->getUri()->getPath()==='/admin') return jump(new Reply(),'/admin/login');
+    if ($req->getUri()->getPath()==='/admin') {
+        $_SESSION['smtp_after_login']=field($req->getQueryParams(),'tab')==='smtp';
+        return jump(new Reply(),'/admin/login');
+    }
     return result(new Reply(),403,'Cần đăng nhập.');
 });

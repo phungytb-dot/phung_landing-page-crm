@@ -13,7 +13,7 @@ Chỉnh nội dung trong config/site.json, tải lại trang. Các tiêu đề, 
 - Thay toàn bộ nội dung minh họa. Xác nhận thông tin liên hệ, mục đích thu thập, thời hạn lưu và cách yêu cầu xóa dữ liệu. Kiểm tra chính sách riêng tư cho trường hợp của bạn.
 - Dùng máy chủ HTTPS với document root trỏ chính xác tới public/ ở gốc tên miền. PHP -S chỉ dùng phát triển. Apache cần mod_rewrite và AllowOverride phù hợp. Với Nginx chuyển URL chưa có tệp về index.php. Không tải cả thư mục dự án vào web root.
 - Tạo admin riêng trên máy chủ qua php bin/admin.php. Không chuyển dữ liệu thử, mật khẩu, file first-login.txt hoặc cookie sang production. Đặt quyền đọc ghi storage chỉ cho tài khoản vận hành phù hợp, bảo vệ bản sao lưu, thử khôi phục định kỳ. Dùng SQLite backup khi dữ liệu đang được ghi.
-- Kiểm tra phiên bản thư viện, composer audit, npm audit, trạng thái HTTPS và cấu hình reverse proxy. Ứng dụng giới hạn theo REMOTE_ADDR, nhiều người dùng chung IP có thể bị giới hạn chung. Múi giờ báo cáo UTC+7, CSV xuất thời gian UTC. Một tài khoản quản trị. Không có tự gửi email hoặc tin nhắn.
+- Kiểm tra phiên bản thư viện, composer audit, npm audit, trạng thái HTTPS và cấu hình reverse proxy. Ứng dụng giới hạn theo REMOTE_ADDR, nhiều người dùng chung IP có thể bị giới hạn chung. Múi giờ báo cáo UTC+7, CSV xuất thời gian UTC. Một tài khoản quản trị. Thông báo email qua SMTP mặc định tắt.
 
 # Hướng dẫn quản trị
 
@@ -23,3 +23,14 @@ Chỉnh nội dung trong config/site.json, tải lại trang. Các tiêu đề, 
 - Lịch hẹn dùng giờ Việt Nam, chỉ hiện bản ghi có thời gian hẹn và chưa chốt hoặc từ chối. Nhấn chuông để xem lịch quá hạn. Mở tên khách để thay giờ hẹn hoặc xóa giờ và lưu. Chưa gửi thông báo ra ngoài.
 - Ctrl+K mở tìm nhanh. Dùng trang Khách hàng để lọc ngày, trạng thái, nguồn hoặc chiến dịch. CSV xuất toàn bộ kết quả theo bộ lọc, không chỉ trang đang mở. Thùng rác hỗ trợ khôi phục. Cài đặt cho phép đổi mật khẩu.
 - Khi cập nhật từ mẫu cũ, sao lưu SQLite trước. Giữ nguyên storage, kiểm tra thay đổi riêng trong config và templates, không thay cả thư mục ứng dụng đang dùng. Lần chạy đầu bổ sung cột và bảng nếu thiếu.
+
+# Email SMTP
+
+1. Bật OpenSSL cho PHP. Truy cập /admin?tab=smtp trong mục Email SMTP sau khi đăng nhập.
+2. Điền tên máy chủ, cổng và chế độ theo nhà cung cấp. Chọn STARTTLS (thường là 587) hoặc SMTPS (thường là 465). Dùng thông tin xác thực SMTP hoặc mật khẩu ứng dụng phù hợp với nhà cung cấp. Chưa hỗ trợ đăng nhập OAuth.
+3. Điền tên hiển thị, địa chỉ gửi đã được phép và một địa chỉ quản trị viên nhận thông báo. Lưu cấu hình, chọn Gửi email thử và kiểm tra hộp thư. Chỉ bật báo đăng ký mới sau khi đã xác nhận. Khi chỉnh tài khoản, máy chủ, cổng hoặc TLS, nhập lại mật khẩu.
+4. Đăng ký mới từ form tạo một thông báo gồm mã đăng ký, không gửi thông tin cá nhân của khách. Thêm khách thủ công và gửi lại cùng form trong thời gian chống trùng không phát sinh thông báo. Ứng dụng ghi dữ liệu trước khi gửi thư. Gửi đồng bộ có thể làm chậm phản hồi khi nhà cung cấp chậm. Chưa có hàng đợi tự gửi lại.
+5. Nhật ký hiển thị 8 lần gần nhất và lưu tối đa 100 lần. Trạng thái Đã tiếp nhận là phản hồi của máy chủ SMTP, chưa xác nhận thư đến hộp thư. Khi lỗi, kiểm tra cấu hình, chứng chỉ máy chủ và chính sách cho phép gửi thư của hosting.
+6. Bảo vệ storage/smtp.key và cơ sở dữ liệu, lưu bản sao khóa riêng khi cần khôi phục. Nếu mất khóa, nhập lại mật khẩu và lưu lại. Không đưa khóa hoặc database vào Git. Chỉ cấu hình qua HTTPS hoặc trên máy cục bộ.
+
+Kiểm thử tùy chọn bằng python tests/smtp.py với thư viện Python cryptography >= 41. Bài thử tạo chứng chỉ và máy chủ giả lập trên loopback, không dùng tài khoản thực.

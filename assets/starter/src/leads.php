@@ -1,5 +1,5 @@
 <?php
-$app->post('/api/leads',function($req,$r) use($db){
+$app->post('/api/leads',function($req,$r) use($db,$smtp){
     if (!allowed($db,'form',15)) return result($r,429,'Bạn gửi quá nhanh. Hãy thử lại sau 5 phút.');
     $p=(array)$req->getParsedBody();
     $name=field($p,'name');
@@ -16,5 +16,11 @@ $app->post('/api/leads',function($req,$r) use($db){
     $s=query($db,"INSERT INTO leads (name,phone,email,message,utm_source,utm_medium,utm_campaign,utm_content)
         SELECT ?,?,?,?,?,?,?,? WHERE NOT EXISTS (SELECT 1 FROM leads WHERE deleted_at IS NULL AND manual=0 AND name=? AND phone=? AND email=? AND message=?
         AND created_at >= datetime('now','-2 minutes'))",array_merge($args,[$name,$phone,$email,$message]));
-    return result($r,$s->rowCount()?201:200,'Đã nhận đăng ký. Cảm ơn bạn!');
+    $created=$s->rowCount()>0;
+    if ($created) {
+        $leadId=(int)$db->lastInsertId();
+        session_write_close();
+        $smtp->send($leadId);
+    }
+    return result($r,$created?201:200,'Đã nhận đăng ký. Cảm ơn bạn!');
 });

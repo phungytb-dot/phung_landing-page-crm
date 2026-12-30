@@ -63,9 +63,16 @@ Mở [landing page](http://127.0.0.1:8080/) hoặc [quản trị](http://127.0.0
 - **Khách hàng** hỗ trợ thêm, sửa, tìm kiếm, lọc, sắp xếp, phân trang, ghi chú, giá trị giao dịch, gọi điện, email và xuất CSV theo bộ lọc.
 - **Lịch gọi lại** có danh sách hôm nay và quá hạn. Biểu tượng chuông dẫn đến cuộc gọi trễ hạn.
 - **Báo cáo** có số điện thoại khác nhau, số lần gửi form, tỷ lệ gửi trên lượt xem, trạng thái, giá trị đã chốt, phân tích theo nguồn, chiến dịch, kênh, mẫu quảng cáo và từng ngày.
+- **Email SMTP** hỗ trợ STARTTLS và SMTPS, lưu cấu hình, gửi thử, bật thông báo đăng ký mới cho quản trị viên và xem lịch sử gửi. [Xem giao diện SMTP](docs/smtp.png).
 - **Thùng rác** hỗ trợ khôi phục. **Cài đặt** cho phép đổi mật khẩu.
 
 Lượt xem tính cả tải lại. Tỷ lệ chốt tính theo trạng thái hiện tại của đăng ký tạo trong kỳ, theo giờ Việt Nam. Giá trị do admin nhập, không đối soát giao dịch. Xem [định nghĩa chỉ số và lưu ý triển khai](assets/starter/HUONG-DAN.md). Khi triển khai, chỉ phục vụ thư mục `public/` qua HTTPS. Không đưa dữ liệu khách hàng, bản sao lưu hoặc mật khẩu lên Git.
+
+## Kết nối email
+
+Bật OpenSSL cho PHP rồi mở mục **Email SMTP** trong admin. Điền cấu hình theo nhà cung cấp, lưu và bấm **Gửi email thử**. Sau khi kiểm tra hộp thư, bật thông báo và lưu lại. Không đưa thông tin xác thực lên GitHub. Xem [hướng dẫn SMTP](assets/starter/HUONG-DAN.md#email-smtp).
+
+PHPMailer gửi thư qua TLS. Slim quản lý các route, middleware và kiểm tra phiên. Twig hiển thị form và tạo nội dung thư. Nếu gửi thất bại, dữ liệu khách hàng vẫn được giữ trong SQLite. Chạy `python tests/smtp.py` trong dự án đã khởi tạo để thử hai chế độ TLS cục bộ với thư viện Python cryptography >= 41.
 
 ## Thư viện đi kèm
 

@@ -31,6 +31,10 @@ Bộ khởi tạo dùng PHP 8.3+ dòng 8.x, pdo_sqlite, mbstring, session và zi
 
 Giữ giao diện admin tiếng Việt trực quan trong assets/starter. Dùng layout có điều hướng, KPI, biểu đồ thời gian và cơ cấu nguồn, bộ lọc ngày, bảng khách hàng và ngăn chi tiết. Đọc assets/starter/HUONG-DAN.md cho công thức. Kiểm tra trang tổng quan, khách hàng, lịch gọi lại, báo cáo, thùng rác và cài đặt ở ít nhất một màn hình nhỏ và một màn hình lớn. Báo cáo phải bám dữ liệu SQLite, phân biệt lượt xem, số điện thoại khác nhau và số đăng ký. Kiểm tra lọc, so sánh kỳ, tỷ lệ gửi form và chốt, UTM, giá trị đã chốt, trạng thái không có dữ liệu và xuất CSV. Khi sửa giao diện, xem cả public/admin.css, public/admin.js và các template Twig. Không chèn dữ liệu demo vào ứng dụng bàn giao.
 
+## Email SMTP
+
+Giữ trang Email SMTP ở /admin?tab=smtp, dùng nhóm route Slim được bảo vệ bằng xác thực và CSRF, Twig, PHPMailer và TLS. Mặc định tắt thông báo. Không tự gửi email ra ngoài, không hỏi mật khẩu trong trò chuyện. Chủ tài khoản nhập trực tiếp ở admin. Lưu đăng ký trước khi gửi và không gửi lại cho bản ghi trùng. Xem assets/starter/HUONG-DAN.md để cấu hình. Khi thay logic email, chạy python tests/smtp.py trên môi trường có cryptography >= 41, không dùng hộp thư thật.
+
 ## Hoàn thiện
 
 1. Chỉnh NEW/config/site.json gồm thương hiệu, tiêu đề, lời hứa cụ thể, CTA, mục đích liên hệ, lợi ích và FAQ. Không bịa đánh giá, bằng chứng, học phí, cam kết hay số liệu. Với sản phẩm mới, tùy biến bố cục, hình ảnh và kiểu chữ theo thương hiệu thay vì chỉ thay tên.

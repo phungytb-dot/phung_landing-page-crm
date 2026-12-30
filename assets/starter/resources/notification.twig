@@ -1,0 +1,11 @@
+{% autoescape false %}
+{% if leadId %}
+{{site.brand}} vừa nhận đăng ký #{{leadId}}.
+
+Mở mục Khách hàng trong trang quản trị để xem thông tin và hẹn liên hệ.
+{% else %}
+Email kiểm tra từ {{site.brand}}.
+
+Nếu bạn nhận được thư này, cấu hình SMTP đã gửi được thư đến hộp thư của bạn.
+{% endif %}
+{% endautoescape %}

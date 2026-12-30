@@ -1,6 +1,6 @@
 {% extends 'frame.twig' %}
 {% import 'ui.twig' as ui %}
-{% set nav={'home':['Tổng quan','layout-dashboard'],'leads':['Khách hàng','users-round'],'tasks':['Lịch gọi lại','calendar-clock'],'reports':['Báo cáo','chart-no-axes-combined'],'trash':['Thùng rác','trash-2'],'settings':['Cài đặt','settings-2']} %}
+{% set nav={'home':['Tổng quan','layout-dashboard'],'leads':['Khách hàng','users-round'],'tasks':['Lịch gọi lại','calendar-clock'],'reports':['Báo cáo','chart-no-axes-combined'],'trash':['Thùng rác','trash-2'],'smtp':['Email SMTP','mail'],'settings':['Cài đặt','settings-2']} %}
 {% block title %}{{nav[tab][0]}}{% endblock %}
 {% block content %}
 <div class="shell" x-data="{menu:false}" @keydown.escape.window="menu=false">
@@ -33,8 +33,8 @@
 {% if notice %}<p role="status" class="notice" x-data="{show:true}" x-show="show" x-init="setTimeout(()=>show=false,4200)">{{ui.icon('circle-check-big')}}{{notice}}</p>{% endif %}
 {% set dashboard=tab in ['home','reports'] %}
 <div class="pagehead"><div><h1>{{nav[tab][0]}}</h1>
-<p class="muted mt-1">{{ {'home':'Hiệu quả thu hút và chăm sóc khách hàng','reports':'Phân tích theo ngày đăng ký và nguồn tiếp cận','tasks':'Lịch hẹn đang mở, ưu tiên cuộc gọi sớm nhất','leads':'Quản lý thông tin và tiến độ chăm sóc','trash':'Khôi phục đăng ký để đưa vào báo cáo trở lại','settings':'Tài khoản quản trị và bảo mật'}[tab] }}</p></div>
-{% if tab!='settings' %}
+<p class="muted mt-1">{{ {'home':'Hiệu quả thu hút và chăm sóc khách hàng','reports':'Phân tích theo ngày đăng ký và nguồn tiếp cận','tasks':'Lịch hẹn đang mở, ưu tiên cuộc gọi sớm nhất','leads':'Quản lý thông tin và tiến độ chăm sóc','trash':'Khôi phục đăng ký để đưa vào báo cáo trở lại','smtp':'Kết nối máy chủ gửi thư và nhận thông báo đăng ký mới','settings':'Tài khoản quản trị và bảo mật'}[tab] }}</p></div>
+{% if tab not in ['settings','smtp'] %}
 <div class="tools">
 {% if dashboard %}<button data-open="filters" class="btn">{{ui.icon('calendar-days')}}{{f.from|date('d/m/Y')}} – {{f.to|date('d/m/Y')}} {{ui.icon('chevron-down')}}</button>{% endif %}
 <a class="btn" href="/admin/export?{{qs}}">{{ui.icon('download')}}Xuất CSV</a>
@@ -51,7 +51,7 @@
 {% if f.source or f.campaign %}<div class="filter-note">Đang lọc · {{f.source=='~none'?'Không gắn nguồn':f.source}} {{f.campaign=='~none'?'Không gắn chiến dịch':f.campaign}} <a class="link" href="/admin?tab={{tab}}&from={{f.from}}&to={{f.to}}">Bỏ lọc</a></div>{% endif %}
 {% include 'dashboard.twig' %}
 {% endif %}
-{% if tab=='settings' %}
+{% if tab=='smtp' %}{% include 'smtp.twig' %}{% elseif tab=='settings' %}
 <section class="box pbox max-w-xl"><form class="grid gap-5" action="/admin/password" method="post" data-save>
 <h2>Đổi mật khẩu</h2>{{ui.csrf(csrf)}}
 <label>Mật khẩu hiện tại<input type="password" name="current" required autocomplete="current-password"></label>
