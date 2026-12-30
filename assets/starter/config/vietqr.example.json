@@ -1,0 +1,12 @@
+{
+  "enabled": false,
+  "acc": "",
+  "bank": "",
+  "amount": null,
+  "des": "",
+  "template": "compact",
+  "showinfo": true,
+  "fullacc": false,
+  "holder": "",
+  "store": ""
+}

@@ -8,6 +8,8 @@
 - Chỉ phục vụ public/ tại gốc tên miền. Đặt storage ngoài web root. Không đưa mật khẩu, CSV, nhật ký hay cơ sở dữ liệu vào Git. Không thay admin hay xóa dữ liệu khi cập nhật.
 - Giao diện tiếng Việt, mã nguồn dùng tên tiếng Anh. Không tạo lời chứng thực, giá hoặc số liệu kinh doanh chưa được cung cấp.
 
+Khi có yêu cầu VietQR, xem mục VietQR trong HUONG-DAN.md. Giữ cấu hình nhận tiền trong storage/vietqr.json, không đưa vào Git hoặc phiếu. QR không xác nhận thanh toán. Chạy php tests/vietqr.php, kiểm thử form trên bản tạm và không tự bật QR thật.
+
 Giữ admin có tổng quan, báo cáo, danh sách, lịch hẹn, Trang đích, Vận hành, SMTP, thùng rác và cài đặt. Định nghĩa thống kê trong HUONG-DAN.md. Không hiển thị số liệu giả. Khi đổi giao diện admin, kiểm tra public/admin.css và public/admin.js. Đối chiếu số liệu với đăng ký thật trên cơ sở dữ liệu kiểm thử. Đảm bảo trạng thái trống, lọc theo ngày UTC+7, màn hình nhỏ và CSV đã lọc hoạt động.
 
 V3 dùng src/Sections.php cho dữ liệu khối, resources/section.twig cho phần công khai và public/builder.js cho trình biên tập. Đọc mục Thư viện khối V3 trong HUONG-DAN.md. Giữ khả năng đọc các phiên bản V2. Khi đổi khối, chạy composer test và python tests/studio.py, kiểm tra thứ tự, biểu mẫu, giới hạn, giao diện điện thoại và khôi phục.

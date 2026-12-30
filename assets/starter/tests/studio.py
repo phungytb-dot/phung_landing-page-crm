@@ -88,8 +88,26 @@ with tempfile.TemporaryDirectory() as tmp, sync_playwright() as p:
             visitor.fill('[name=phone]','0901234567')
             assert 'Vườn An' in visitor.locator('label:has([name=consent])').inner_text()
             visitor.check('[name=consent]')
+            qrcfg=root/'storage/vietqr.json'
+            qrcfg.write_text(json.dumps(dict(enabled=True,bank='VCB',acc='0012345678',amount=120000,des='TEST 123')),encoding='utf8')
+            qr_requests=[]
+            def mock_qr(route):
+                qr_requests.append(route.request)
+                route.fulfill(status=200,content_type='image/png',body=png)
+            visitor.route('https://vietqr.app/**',mock_qr)
             visitor.locator('#dang-ky button').click()
             visitor.locator('#dang-ky [role=status]').wait_for()
+            card=visitor.locator('.payment-qr')
+            card.wait_for()
+            assert '120.000 ₫' in card.inner_text() and not qr_requests
+            card.get_by_role('button',name='Xem mã VietQR').click()
+            card.locator('img').wait_for()
+            assert len(qr_requests)==1 and 'referer' not in qr_requests[0].headers
+            assert 'des=TEST%20123' in qr_requests[0].url and 'download=false' in qr_requests[0].url
+            assert 'download=true' in card.locator('a').get_attribute('href')
+            responsive(visitor,'vietqr')
+            qrcfg.unlink()
+            print('PASS optional VietQR on click, mocked provider, download link, 5 widths')
             db=sqlite3.connect(root/'storage/database.sqlite')
             assert db.execute("select starts,clicks,sent from funnel where source='demo'").fetchone()==(1,1,1)
             db.close()

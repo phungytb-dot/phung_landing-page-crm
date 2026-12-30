@@ -8,6 +8,7 @@
 | Tạo trang từ ý tưởng, thông tin có sẵn hoặc tệp JSON | [2. Tạo dự án](#tao-trang) |
 | Mở lại website, sửa bố cục hoặc form | [3. Chỉnh trang hiện có](#chinh-sua) |
 | Kiểm tra CRM, email và khả năng triển khai | [4. Kiểm thử](#kiem-thu) |
+| Tạo mã QR chuyển khoản hoặc nhận cọc | [VietQR](#vietqr) |
 | Đưa lên hosting lần đầu hoặc cập nhật trang đang chạy | [5. Triển khai](#trien-khai) |
 | Cập nhật skill hoặc xử lý lỗi | [6. Bảo trì](#bao-tri) |
 
@@ -165,6 +166,23 @@ Giải thích sự khác nhau giữa email đăng nhập admin, tài khoản g�
 ```
 
 SMTP có sẵn dùng để thông báo cho quản trị viên. Nếu trang hứa giao ebook, gửi vé hoặc xác nhận lịch cho khách, hãy kiểm tra riêng quy trình đó.
+
+<a id="vietqr"></a>
+
+### Thanh toán chuyển khoản bằng VietQR
+
+Tính năng mặc định tắt. Có thể tạo liên kết QR riêng hoặc hiện nút xem mã sau khi khách gửi form. [Hướng dẫn tham số và cách dùng](vietqr.md) · [Danh sách ngân hàng](https://vietqr.app/banks.json) · [Tài liệu SePay](https://developer.sepay.vn/vi/tien-ich-khac/tao-qr-code).
+
+```text
+$landing-page-crm Hãy tích hợp VietQR để nhận cọc sau khi khách đăng ký.
+Dùng vietqr.app/img và kiểm tra đúng ngân hàng trong vietqr.app/banks.json.
+Hỏi tôi mức cọc VND, nội dung và mẫu ảnh nếu chưa rõ. Hướng dẫn tôi tự nhập
+tài khoản nhận tiền trong storage/vietqr.json. Giữ enabled=false cho tới khi tôi bật.
+Chỉ tải ảnh khi khách chọn xem mã. Thêm nút tải ảnh và thông tin để đối chiếu.
+Dùng dữ liệu giả để kiểm tra, không thực hiện giao dịch hoặc tự đánh dấu đã thu tiền.
+```
+
+Trong thư mục website, sao chép `config/vietqr.example.json` thành `storage/vietqr.json` nếu chưa có. Nhập thông tin nhận tiền, chạy `php bin/vietqr.php --banks` để tra ngân hàng và `php bin/vietqr.php --check` để kiểm tra định dạng. Dùng `php bin/vietqr.php --url` nếu chỉ cần liên kết ảnh. Khi đã xác minh và muốn hiển thị sau form, đặt `enabled` thành `true`. Lúc đó khách gửi form thành công sẽ thấy thông tin nhận tiền. Việc xác nhận tiền về cần đối soát riêng.
 
 <a id="trien-khai"></a>
 ## 5. Triển khai lên hosting

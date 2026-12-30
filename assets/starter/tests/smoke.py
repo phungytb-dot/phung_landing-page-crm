@@ -63,8 +63,18 @@ with tempfile.TemporaryDirectory(prefix="lp-check-") as folder:
             lead = dict(_csrf=csrf, name="=1+1 <b>Lan</b>", phone="invalid", email="", consent="1", utm_source="demo", utm_campaign="tháng 6")
             req("/api/leads", lead, 422)
             lead["phone"]="0901234567"
-            assert json.loads(req("/api/leads", lead, 201))["ok"]
-            req("/api/leads", lead, 200)
+            first=json.loads(req("/api/leads", lead, 201))
+            assert first["ok"] and 'vietqr' not in first
+            config=dest/'storage/vietqr.json'
+            config.write_text('{"enabled":true,"bank":"invalid"}',encoding='utf8')
+            assert 'vietqr' not in json.loads(req("/api/leads", lead, 200))
+            config.write_text('{"enabled":true,"bank":"VCB","acc":"0012345678","amount":120000}',encoding='utf8')
+            qr=json.loads(req("/api/leads", dict(lead,amount='123',acc='9999',bank='MB'), 200))['vietqr']
+            params=urllib.parse.parse_qs(urllib.parse.urlsplit(qr['image']).query)
+            assert params['bank']==['970436'] and params['acc']==['0012345678'] and params['amount']==['120000']
+            assert 'des' not in params and lead["phone"] not in qr["image"]
+            req('/storage/vietqr.json',code=404)
+            config.unlink()
             assert 'type="email"' in req("/admin")
             owner="owner@example.org"
             assert owner not in req("/admin/login")

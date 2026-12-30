@@ -1,5 +1,5 @@
 <?php
-$app->post('/api/leads',function($req,$r) use($db,$smtp,$funnel,$content){
+$app->post('/api/leads',function($req,$r) use($db,$smtp,$funnel,$content,$store){
     $page=$content->published();
     $mode=$page['contact_mode'];
     if (!allowed($db,'form',15)) return result($r,429,'Bạn gửi quá nhanh. Hãy thử lại sau 5 phút.');
@@ -25,5 +25,5 @@ $app->post('/api/leads',function($req,$r) use($db,$smtp,$funnel,$content){
         session_write_close();
         $smtp->send($leadId);
     }
-    return result($r,$created?201:200,$page['success']);
+    return result($r,$created?201:200,$page['success'],\Phung\VietQr::afterSignup($store));
 });

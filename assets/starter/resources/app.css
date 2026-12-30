@@ -26,6 +26,13 @@ input[type=checkbox]{accent-color:var(--ink)}
 summary{cursor:pointer}
 .success{color:#116645}
 .error{color:#a22316}
+.payment-qr{display:grid;gap:10px;text-align:left;min-width:0;border-top:1px solid #d5dce3;padding-top:18px;overflow-wrap:anywhere}
+.payment-qr h3{font-size:1.1rem;font-weight:650}
+.payment-qr>strong{font-size:1.45rem;letter-spacing:-.02em}
+.payment-qr small{font-size:.85rem;line-height:1.5}
+.payment-qr img{width:min(100%,330px);height:auto;margin:auto}
+.payment-qr a{display:block;padding:12px 0;text-decoration:underline;text-align:center}
+.payment-qr [role=alert]{color:#a22316}
 .customer:target{outline:2px solid #318767}
 @media(max-width:500px){header .btn{padding:.55rem .75rem;font-size:.85rem}.hero h1{font-size:clamp(2rem,10.85vw,3.4rem)}}
 

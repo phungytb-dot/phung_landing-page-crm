@@ -11,4 +11,5 @@
 {% if site.privacy %}<a class="text-sm underline" href="#privacy" onclick="document.getElementById('privacy').open=true">Đọc chính sách bảo mật</a>{% endif %}
 {% if preview %}<button type="button" class="btn" disabled>Đang xem trước</button>{% else %}<button class="btn py-4" :disabled="busy || done"><span x-show="!busy && !done">{{ site.cta }} →</span><span x-cloak x-show="busy">Đang gửi…</span><span x-cloak x-show="done">Đã đăng ký ✓</span></button>{% endif %}
 <p x-show="feedback" x-cloak role="status" aria-live="polite" x-text="feedback" :class="done ? 'success':'error'"></p>
+{% if not preview %}{% include 'vietqr.twig' %}{% endif %}
 </form>

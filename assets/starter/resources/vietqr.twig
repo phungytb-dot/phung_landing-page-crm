@@ -1,0 +1,20 @@
+<template x-if="done && vietqr">
+  <section class="payment-qr" x-data="{open:false, failed:false}" aria-label="Chuyển khoản VietQR">
+    <h3>Chuyển khoản ngân hàng</h3>
+    <strong x-text="vietqr.amount"></strong>
+    <p><span x-text="vietqr.bank"></span> · <b x-text="vietqr.account"></b></p>
+    <p x-show="vietqr.holder" x-text="vietqr.holder"></p>
+    <p x-show="vietqr.memo">Nội dung chuyển khoản · <b x-text="vietqr.memo"></b></p>
+    <p>Kiểm tra người nhận và số tiền trong ứng dụng ngân hàng. Nếu đã chuyển, vui lòng chờ đối soát.</p>
+    <small>Khi bạn mở mã, trình duyệt gửi thông tin chuyển khoản tới vietqr.app để tạo ảnh.</small>
+    <button type="button" class="btn" @click="open = !open" :aria-expanded="open" x-text="open ? 'Ẩn mã QR' : 'Xem mã VietQR'"></button>
+    <template x-if="open">
+      <div>
+        <img x-show="!failed" alt="QR thanh toán VietQR" referrerpolicy="no-referrer"
+             @error="failed=true" @load="failed=false" :src="vietqr.image">
+        <p role="alert" x-show="failed">Ảnh QR chưa tải được. Hãy kiểm tra lại hoặc liên hệ đơn vị nhận tiền.</p>
+        <a :href="vietqr.download" target="_blank" rel="noopener noreferrer">Tải ảnh QR</a>
+      </div>
+    </template>
+  </section>
+</template>

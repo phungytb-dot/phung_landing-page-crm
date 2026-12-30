@@ -53,8 +53,8 @@ $view=function(Response $r,string $name,array $data=[]) use($twig) {
     return $r->withHeader('Content-Type','text/html; charset=utf-8');
 };
 function jump(Response $r,string $path): Response { return $r->withHeader('Location',$path)->withStatus(303); }
-function result(Response $r,int $code,string $message): Response {
-    $r->getBody()->write(json_encode(['ok'=>$code<300,'message'=>$message],JSON_UNESCAPED_UNICODE|JSON_INVALID_UTF8_SUBSTITUTE));
+function result(Response $r,int $code,string $message,array $extra=[]): Response {
+    $r->getBody()->write(json_encode(['ok'=>$code<300,'message'=>$message]+$extra,JSON_UNESCAPED_UNICODE|JSON_INVALID_UTF8_SUBSTITUTE));
     return $r->withHeader('Content-Type','application/json; charset=utf-8')->withStatus($code);
 }
 require $root.'/src/SmtpService.php';

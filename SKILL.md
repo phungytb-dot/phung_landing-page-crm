@@ -1,6 +1,6 @@
 ---
 name: landing-page-crm
-description: "Hỏi đáp theo ngành, thu thập dữ liệu triển khai, tạo hoặc nâng cấp landing page thu khách hàng có form và admin xem dữ liệu, Mini CRM, quản lý lead hoặc đăng ký khóa học với PHP Slim, SQLite, Twig, Tailwind và Alpine.js. Dùng khi cần website chạy được, bộ khởi tạo dự án hoặc bài thực hành Vibe Coding có luồng đăng ký tới admin. Không dùng cho yêu cầu chỉ viết quảng cáo, trang tĩnh thuần túy hay CRM độc lập không liên quan landing page."
+description: "Hỏi đáp theo ngành, thu thập dữ liệu triển khai, tạo hoặc nâng cấp landing page thu khách hàng có form và admin xem dữ liệu, Mini CRM, quản lý lead hoặc đăng ký khóa học với PHP Slim, SQLite, Twig, Tailwind và Alpine.js. Dùng khi cần tạo mã VietQR, QR thanh toán chuyển khoản ngân hàng, nhận đặt cọc qua QR, website chạy được, bộ khởi tạo dự án hoặc bài thực hành Vibe Coding có luồng đăng ký tới admin. Không dùng cho yêu cầu chỉ viết quảng cáo, trang tĩnh thuần túy hay CRM độc lập không liên quan landing page."
 ---
 
 # Landing Page + Mini CRM
@@ -42,6 +42,14 @@ Bắt buộc kiểm tra cả email quản trị và mật khẩu phía máy ch�
 ## Admin và thống kê
 
 Giữ giao diện admin tiếng Việt trực quan trong assets/starter. Dùng layout có điều hướng, KPI, biểu đồ thời gian và cơ cấu nguồn, bộ lọc ngày, bảng khách hàng và ngăn chi tiết. Đọc assets/starter/HUONG-DAN.md cho công thức. Kiểm tra trang tổng quan, khách hàng, lịch gọi lại, báo cáo, thùng rác và cài đặt ở ít nhất một màn hình nhỏ và một màn hình lớn. Báo cáo phải bám dữ liệu SQLite, phân biệt lượt xem, số điện thoại khác nhau và số đăng ký. Kiểm tra lọc, so sánh kỳ, tỷ lệ gửi form và chốt, UTM, giá trị đã chốt, trạng thái không có dữ liệu và xuất CSV. Khi sửa giao diện, xem cả public/admin.css, public/admin.js và các template Twig. Không chèn dữ liệu demo vào ứng dụng bàn giao.
+
+## Chuyển khoản ngân hàng bằng VietQR
+
+Khi người dùng cần mã QR chuyển khoản, đặt cọc, thanh toán bằng tài khoản ngân hàng hoặc liên kết VietQR, đọc [hướng dẫn VietQR](references/vietqr.md) và dùng công cụ kèm theo. Có thể chỉ tạo liên kết theo yêu cầu mà không tạo website mới. Giữ QR tắt nếu chưa có yêu cầu.
+
+- Làm rõ ngân hàng, số tài khoản hoặc VA, số tiền VND cố định hay khách tự nhập, nội dung và vị trí hiển thị. Để chủ tài khoản nhập dữ liệu trong storage/vietqr.json theo mẫu config/vietqr.example.json. Không đọc, in hay gửi thông tin tài khoản thật ra ngoài nếu không cần. Không hỏi thông tin xác thực ngân hàng.
+- Tra [banks.json](https://vietqr.app/banks.json), đối chiếu BIN và dùng [tài liệu SePay](https://developer.sepay.vn/vi/tien-ich-khac/tao-qr-code). Ảnh dùng https://vietqr.app/img. Tại website chạy php bin/vietqr.php --banks và --check. Nếu chỉ tạo mã, có thể dùng assets/starter/src/VietQr.php trực tiếp với cấu hình riêng qua PHP, không ghi cấu hình vào thư mục skill.
+- Chỉ bật QR sau form khi chủ tài khoản muốn công khai thông tin nhận tiền. Không đưa dữ liệu khách vào URL. QR là yêu cầu chuyển khoản, không chứng minh đã thu tiền. Không tự ghi doanh thu hoặc đổi trạng thái khách. Kiểm tra bằng php tests/vietqr.php và báo rõ giới hạn đối soát.
 
 ## Email SMTP
 

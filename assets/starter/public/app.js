@@ -1,6 +1,6 @@
 document.addEventListener('alpine:init', () => {
   Alpine.data('registration', () => ({
-    feedback: '', busy: false, done: false,
+    feedback: '', busy: false, done: false, vietqr: null,
     async send(event) {
       if (this.busy || this.done) return
       const form = event.target
@@ -16,7 +16,10 @@ document.addEventListener('alpine:init', () => {
         const body = await response.json()
         this.done = response.ok && body.ok
         this.feedback = body.message
-        if (this.done) form.reset()
+        if (this.done) {
+          form.reset()
+          this.vietqr = body.vietqr ?? null
+        }
       } catch {
         this.feedback = 'Chưa xác nhận được đăng ký. Hãy kiểm tra kết nối và thử lại.'
       } finally { this.busy = false }

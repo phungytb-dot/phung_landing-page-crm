@@ -34,6 +34,16 @@ Chỉnh nội dung trong mục Trang đích. config/site.json chỉ cấp nội 
 - Ctrl+K mở tìm nhanh. Dùng trang Khách hàng để lọc ngày, trạng thái, nguồn hoặc chiến dịch. CSV xuất toàn bộ kết quả theo bộ lọc, không chỉ trang đang mở. Thùng rác hỗ trợ khôi phục. Cài đặt cho phép đổi mật khẩu.
 - Khi cập nhật từ mẫu cũ, sao lưu SQLite trước. Giữ nguyên storage, kiểm tra thay đổi riêng trong config và templates, không thay cả thư mục ứng dụng đang dùng. Lần chạy đầu bổ sung cột và bảng nếu thiếu.
 
+# VietQR
+
+Mặc định không có QR. Dùng [tài liệu tích hợp VietQR](https://github.com/phungytb-dot/phung_landing-page-crm/blob/main/references/vietqr.md) khi cần nhận cọc hoặc hướng dẫn chuyển khoản. Xem thêm [thông số ảnh](https://developer.sepay.vn/vi/tien-ich-khac/tao-qr-code) và [ngân hàng](https://vietqr.app/banks.json).
+
+1. Tạo storage/vietqr.json từ config/vietqr.example.json nếu chưa có. Giữ enabled=false khi chuẩn bị. Không sao chép tệp thật vào public hoặc Git.
+2. Dùng php bin/vietqr.php --banks để tra mã. Điền acc dạng chuỗi, bank bằng mã hoặc BIN, amount là số nguyên VND dương hoặc null nếu người chuyển tự nhập. Kiểm tra quy tắc nội dung des nếu dùng VA. Không đưa dữ liệu cá nhân của khách vào nội dung.
+3. Chạy php bin/vietqr.php --check. Để lấy liên kết ảnh hoặc tải, chạy lần lượt với --url hoặc --download. URL chứa thông tin nhận tiền. Không gửi liên kết cho người khác nếu chưa được phép.
+4. Dùng ứng dụng ngân hàng đối chiếu người nhận, số tiền và nội dung trước khi bật. Khi enabled=true, API trả thông tin tài khoản sau lần gửi form hợp lệ. Khách bấm Xem mã VietQR mới gửi thông tin chuyển khoản tới vietqr.app để tải ảnh. Đặt enabled=false để tắt. Cấu hình dùng chung cho các lượt đăng ký.
+5. Chạy php tests/vietqr.php để kiểm tra cục bộ. Chỉ ghi nhận tiền sau khi đối soát. Bộ kit không tự xác nhận giao dịch.
+
 # Email SMTP
 
 1. Bật OpenSSL cho PHP. Truy cập /admin?tab=smtp trong mục Email SMTP sau khi đăng nhập.
