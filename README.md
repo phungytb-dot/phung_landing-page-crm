@@ -55,7 +55,19 @@ python3 tests/smoke.py
 php -S 127.0.0.1:8080 -t public public/index.php
 ```
 
-Mở [landing page](http://127.0.0.1:8080/) hoặc [quản trị](http://127.0.0.1:8080/admin). Lưu mật khẩu ở `storage/first-login.txt` vào nơi riêng trước lần đăng nhập thành công đầu tiên. File tự xóa sau lần đăng nhập đó. Dừng máy chủ bằng Ctrl+C. Tùy chỉnh nội dung trong `config/site.json`. Chỉ dùng máy chủ PHP tích hợp để thử cục bộ.
+Mở [landing page](http://127.0.0.1:8080/) hoặc [quản trị](http://127.0.0.1:8080/admin). Đăng nhập bằng **email quản trị và mật khẩu**. Email mẫu là `admin@example.com`. Lưu mật khẩu ở `storage/first-login.txt` vào nơi riêng trước lần đăng nhập thành công đầu tiên. File tự xóa sau lần đăng nhập đó. Dừng máy chủ bằng Ctrl+C. Tùy chỉnh nội dung trong `config/site.json`. Chỉ dùng máy chủ PHP tích hợp để thử cục bộ.
+
+## Tài khoản quản trị
+
+Dùng email riêng ngay khi tạo dự án bằng lệnh sau. Thay địa chỉ ví dụ bằng địa chỉ bạn quản lý.
+
+    php scripts/create.php du-an-moi --email=owner@example.org
+
+Email được lưu riêng trong storage/admin.email và độc lập với cấu hình SMTP. Để đổi địa chỉ trong Cài đặt, nhập email mới và xác nhận mật khẩu hiện tại. Hệ thống kiểm tra định dạng và thông tin đăng nhập, không gửi mã xác minh hộp thư.
+
+Khi nâng cấp từ phiên bản chỉ có mật khẩu, chạy lệnh sau trong thư mục dự án. Lệnh bổ sung email, giữ nguyên mật khẩu và dữ liệu khách hàng. Phiên đăng nhập cũ sẽ hết hiệu lực.
+
+    php bin/admin.php --email=owner@example.org
 
 ## Làm việc trong admin
 
@@ -64,7 +76,7 @@ Mở [landing page](http://127.0.0.1:8080/) hoặc [quản trị](http://127.0.0
 - **Lịch gọi lại** có danh sách hôm nay và quá hạn. Biểu tượng chuông dẫn đến cuộc gọi trễ hạn.
 - **Báo cáo** có số điện thoại khác nhau, số lần gửi form, tỷ lệ gửi trên lượt xem, trạng thái, giá trị đã chốt, phân tích theo nguồn, chiến dịch, kênh, mẫu quảng cáo và từng ngày.
 - **Email SMTP** hỗ trợ STARTTLS và SMTPS, lưu cấu hình, gửi thử, bật thông báo đăng ký mới cho quản trị viên và xem lịch sử gửi. [Xem giao diện SMTP](docs/smtp.png).
-- **Thùng rác** hỗ trợ khôi phục. **Cài đặt** cho phép đổi mật khẩu.
+- **Thùng rác** hỗ trợ khôi phục. **Cài đặt** cho phép đổi email và mật khẩu đăng nhập.
 
 Lượt xem tính cả tải lại. Tỷ lệ chốt tính theo trạng thái hiện tại của đăng ký tạo trong kỳ, theo giờ Việt Nam. Giá trị do admin nhập, không đối soát giao dịch. Xem [định nghĩa chỉ số và lưu ý triển khai](assets/starter/HUONG-DAN.md). Khi triển khai, chỉ phục vụ thư mục `public/` qua HTTPS. Không đưa dữ liệu khách hàng, bản sao lưu hoặc mật khẩu lên Git.
 

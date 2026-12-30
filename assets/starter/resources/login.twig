@@ -8,6 +8,7 @@
 <div><h1>Đăng nhập quản trị</h1><p class="muted mt-2">Quản lý đăng ký và theo dõi hiệu quả chiến dịch.</p></div>
 {% if error %}<p class="danger" role="alert">{{ error }}</p>{% endif %}
 {{ui.csrf(csrf)}}
+<label>Email quản trị<input type="email" name="email" maxlength="254" value="{{submitted|default('')}}" required autocomplete="username" inputmode="email" autocapitalize="none" spellcheck="false"></label>
 <label>Mật khẩu<input type="password" name="password" required autocomplete="current-password"></label>
 <button class="btn primary">Đăng nhập {{ui.icon('arrow-right')}}</button>
 <a class="link text-center" href="/">Quay về trang chủ</a>

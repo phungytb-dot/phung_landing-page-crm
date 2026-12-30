@@ -29,13 +29,16 @@ $_SESSION['csrf'] ??= bin2hex(random_bytes(24));
 $store=$root.'/storage';
 $db=database("$store/database.sqlite");
 $hash=trim((string)@file_get_contents("$store/admin.hash"));
-$auth=$hash!=='' && hash_equals(hash('sha256',$hash),$_SESSION['auth']??'') && time()-($_SESSION['last']??0)<1800;
+require_once $root.'/src/identity.php';
+$account=adminEmail(@file_get_contents("$store/admin.email"));
+$auth=$account!=='' && $hash!=='' && hash_equals(loginFingerprint($account,$hash),$_SESSION['auth']??'') && time()-($_SESSION['last']??0)<1800;
 if ($auth) $_SESSION['last']=time();
 $states=['new'=>'Mới','contact'=>'Đang tư vấn','later'=>'Hẹn gọi lại','won'=>'Đã chốt','lost'=>'Từ chối'];
 $twig=new Environment(new FilesystemLoader($root.'/resources'),['autoescape'=>'html']);
 $twig->addGlobal('site',json_decode(file_get_contents($root.'/config/site.json'),true,512,JSON_THROW_ON_ERROR));
 $twig->addGlobal('csrf',$_SESSION['csrf']);
 $twig->addGlobal('states',$states);
+if ($auth) $twig->addGlobal('admin_email',$account);
 $view=function(Response $r,string $name,array $data=[]) use($twig) {
     $r->getBody()->write($twig->render($name.'.twig',$data));
     return $r->withHeader('Content-Type','text/html; charset=utf-8');

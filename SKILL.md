@@ -27,6 +27,10 @@ Thay SKILL bằng đường dẫn tuyệt đối của thư mục chứa file n�
 
 Bộ khởi tạo dùng PHP 8.3+ dòng 8.x, pdo_sqlite, mbstring, session và zip. Đã kèm thư viện PHP cùng CSS và JS biên dịch sẵn. Không cần internet cho bản mẫu. Nếu thiếu môi trường đọc mục dự phòng trong workflow. Bộ khởi tạo từ chối thư mục đã tồn tại. Khi người dùng yêu cầu ngay thư mục trống hiện tại, tạo ở thư mục tạm rồi chép vào đích sau khi kiểm tra xung đột kể cả file ẩn.
 
+## Đăng nhập quản trị
+
+Bắt buộc kiểm tra cả email quản trị và mật khẩu phía máy chủ. Nếu người dùng đã chọn địa chỉ riêng, truyền --email=địa-chỉ khi chạy create.php. Với bản mẫu chưa có địa chỉ riêng, thông báo email mẫu admin@example.com. Không ghi địa chỉ riêng vào mã nguồn, tài liệu công khai hoặc Git. Email quản trị nằm trong storage/admin.email, độc lập với email SMTP. Khi nâng cấp phiên bản cũ chưa có file này, chạy php bin/admin.php --email=địa-chỉ từ thư mục dự án với email do chủ dự án cung cấp. Không dùng --reset khi chỉ đổi email. Kiểm tra thiếu hoặc sai một trong hai thông tin đều bị từ chối.
+
 ## Admin và thống kê
 
 Giữ giao diện admin tiếng Việt trực quan trong assets/starter. Dùng layout có điều hướng, KPI, biểu đồ thời gian và cơ cấu nguồn, bộ lọc ngày, bảng khách hàng và ngăn chi tiết. Đọc assets/starter/HUONG-DAN.md cho công thức. Kiểm tra trang tổng quan, khách hàng, lịch gọi lại, báo cáo, thùng rác và cài đặt ở ít nhất một màn hình nhỏ và một màn hình lớn. Báo cáo phải bám dữ liệu SQLite, phân biệt lượt xem, số điện thoại khác nhau và số đăng ký. Kiểm tra lọc, so sánh kỳ, tỷ lệ gửi form và chốt, UTM, giá trị đã chốt, trạng thái không có dữ liệu và xuất CSV. Khi sửa giao diện, xem cả public/admin.css, public/admin.js và các template Twig. Không chèn dữ liệu demo vào ứng dụng bàn giao.

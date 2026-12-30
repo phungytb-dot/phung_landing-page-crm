@@ -9,7 +9,10 @@ $zip=$assets.'/vendor.zip';
 if (!hash_equals(trim(file_get_contents($assets.'/vendor.sha256')),hash_file('sha256',$zip))) stop('The bundled vendor archive is damaged. Extract the original skill again.');
 if (!class_exists('ZipArchive')) stop('Enable extension=zip in the CLI php.ini or follow references/workflow.md for Composer.');
 if (($argv[1]??'')==='--check') {echo "OK PHP ".PHP_VERSION." / SQLite / mbstring / session / ZIP\n"; exit;}
-if ($argc!==2 || trim($argv[1])==='') stop('Usage: php create.php NEW_DIRECTORY');
+if (!in_array($argc,[2,3],true) || trim($argv[1])==='' || ($argc===3 && !str_starts_with($argv[2],'--email=')))
+    stop('Usage: php create.php NEW_DIRECTORY [--email=address]');
+$loginEmail=$argc===3 ? trim(substr($argv[2],8)) : 'admin@example.com';
+if (strlen($loginEmail)>254 || !filter_var($loginEmail,FILTER_VALIDATE_EMAIL)) stop('Invalid admin email.');
 $target=$argv[1];
 if (file_exists($target) || is_link($target)) stop('Destination already exists. Choose a new directory. Nothing overwritten.');
 $parent=realpath(dirname($target));
@@ -33,5 +36,6 @@ foreach (new RecursiveIteratorIterator(new RecursiveDirectoryIterator($source,Fi
 if (!$archive->extractTo($target)) stop('Extraction failed. Check disk space and permissions.');
 $archive->close();
 require $target.'/vendor/autoload.php';
+$argv=[$target.'/bin/admin.php','--email='.$loginEmail];
 require $target.'/bin/admin.php';
 echo "Project ready: $target\nRun inside the new directory:\nphp -S 127.0.0.1:8080 -t public public/index.php\nOpen http://127.0.0.1:8080/ and /admin\n";

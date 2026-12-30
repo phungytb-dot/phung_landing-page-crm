@@ -4,7 +4,7 @@ Yêu cầu PHP 8.3 trở lên với pdo_sqlite, mbstring và session. Từ thư 
 
     php -S 127.0.0.1:8080 -t public public/index.php
 
-Mở http://127.0.0.1:8080/ và http://127.0.0.1:8080/admin. Mật khẩu riêng ở storage/first-login.txt. Lưu vào trình quản lý mật khẩu trước lần đăng nhập thành công đầu tiên vì ứng dụng sẽ xóa file này. Nếu mất mật khẩu, chủ máy có thể chạy php bin/admin.php --reset để thay mật khẩu và vô hiệu phiên cũ.
+Mở http://127.0.0.1:8080/ và http://127.0.0.1:8080/admin. Đăng nhập bằng email trong storage/admin.email và mật khẩu trong storage/first-login.txt. Địa chỉ mặc định của bản mẫu là admin@example.com nếu chưa chọn địa chỉ riêng. Lưu vào trình quản lý mật khẩu trước lần đăng nhập thành công đầu tiên vì ứng dụng sẽ xóa file này. Nếu mất mật khẩu, chủ máy có thể chạy php bin/admin.php --reset để thay mật khẩu và vô hiệu phiên cũ.
 
 Chỉnh nội dung trong config/site.json, tải lại trang. Các tiêu đề, thương hiệu và nội dung ban đầu đều là ví dụ. Muốn thay thiết kế, sửa resources/*.twig và resources/app.css, chạy npm ci và npm run build. Khi clone mã từ Git, dùng composer install để khôi phục vendor và php bin/admin.php để khởi tạo admin nếu chưa có. Chạy python tests/smoke.py để thử luồng chính trên bản sao tạm.
 
@@ -12,8 +12,14 @@ Chỉnh nội dung trong config/site.json, tải lại trang. Các tiêu đề, 
 
 - Thay toàn bộ nội dung minh họa. Xác nhận thông tin liên hệ, mục đích thu thập, thời hạn lưu và cách yêu cầu xóa dữ liệu. Kiểm tra chính sách riêng tư cho trường hợp của bạn.
 - Dùng máy chủ HTTPS với document root trỏ chính xác tới public/ ở gốc tên miền. PHP -S chỉ dùng phát triển. Apache cần mod_rewrite và AllowOverride phù hợp. Với Nginx chuyển URL chưa có tệp về index.php. Không tải cả thư mục dự án vào web root.
-- Tạo admin riêng trên máy chủ qua php bin/admin.php. Không chuyển dữ liệu thử, mật khẩu, file first-login.txt hoặc cookie sang production. Đặt quyền đọc ghi storage chỉ cho tài khoản vận hành phù hợp, bảo vệ bản sao lưu, thử khôi phục định kỳ. Dùng SQLite backup khi dữ liệu đang được ghi.
+- Tạo admin riêng trên máy chủ qua php bin/admin.php --email=owner@example.org, thay bằng địa chỉ quản trị của bạn. Không chuyển dữ liệu thử, mật khẩu, file first-login.txt hoặc cookie sang production. Đặt quyền đọc ghi storage chỉ cho tài khoản vận hành phù hợp, bảo vệ bản sao lưu, thử khôi phục định kỳ. Dùng SQLite backup khi dữ liệu đang được ghi.
 - Kiểm tra phiên bản thư viện, composer audit, npm audit, trạng thái HTTPS và cấu hình reverse proxy. Ứng dụng giới hạn theo REMOTE_ADDR, nhiều người dùng chung IP có thể bị giới hạn chung. Múi giờ báo cáo UTC+7, CSV xuất thời gian UTC. Một tài khoản quản trị. Thông báo email qua SMTP mặc định tắt.
+
+# Danh tính quản trị
+
+- Mở Cài đặt để thay email bằng cách nhập địa chỉ mới và mật khẩu hiện tại. Email dùng để đăng nhập tách biệt với tài khoản SMTP và địa chỉ nhận thư. Hệ thống không gửi mã xác minh.
+- Bản nâng cấp từ phiên bản chỉ có mật khẩu cần chạy php bin/admin.php --email=owner@example.org với địa chỉ thực tế trước khi đăng nhập. Lệnh giữ nguyên mật khẩu và không sửa dữ liệu khách hàng. Lệnh --reset dành riêng cho việc đặt lại mật khẩu.
+- Khi thay email hoặc mật khẩu, các phiên cũ sẽ phải đăng nhập lại.
 
 # Hướng dẫn quản trị
 

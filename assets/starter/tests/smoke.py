@@ -11,7 +11,7 @@ with tempfile.TemporaryDirectory(prefix="lp-check-") as folder:
     dest = pathlib.Path(folder)
     for part in ["public", "src", "resources", "vendor", "bin", "config"]:
         shutil.copytree(root / part, dest / part)
-    subprocess.run([php, "bin/admin.php"], cwd=dest, check=True, stdout=subprocess.DEVNULL)
+    subprocess.run([php, "bin/admin.php", "--email=Owner@example.org"], cwd=dest, check=True, stdout=subprocess.DEVNULL)
     password = (dest/"storage"/"first-login.txt").read_text().strip()
     with socket.socket() as s:
         s.bind(("127.0.0.1", 0))
@@ -53,9 +53,15 @@ with tempfile.TemporaryDirectory(prefix="lp-check-") as folder:
             lead["phone"]="0901234567"
             assert json.loads(req("/api/leads", lead, 201))["ok"]
             req("/api/leads", lead, 200)
-            assert "name=\"password\"" in req("/admin")
-            req("/admin/login", dict(_csrf=csrf, password="incorrect"), 401)
-            inbox = req("/admin/login", dict(_csrf=csrf, password=password))
+            assert 'type="email"' in req("/admin")
+            owner="owner@example.org"
+            assert owner not in req("/admin/login")
+            for body in (dict(password=password),dict(email=owner),dict(email="bad",password=password),
+                         dict(email="admin@example.com",password=password),dict(email=owner,password="incorrect")):
+                assert "Email hoặc mật khẩu không đúng" in req("/admin/login", dict(_csrf=csrf,**body),401)
+                req("/admin/export",code=403)
+            assert (dest/"storage"/"first-login.txt").exists()
+            inbox = req("/admin/login", dict(_csrf=csrf, email=owner.upper(), password=password))
             assert '0901234567' in inbox and "&lt;b&gt;" in inbox and "<b>Lan" not in inbox
             assert not (dest/"storage"/"first-login.txt").exists()
             csrf = token(inbox)
@@ -92,9 +98,21 @@ with tempfile.TemporaryDirectory(prefix="lp-check-") as folder:
             req('/admin/password',dict(_csrf=csrf,current='bad',password='x'*20,confirm='x'*20),422)
             req('/admin/password',dict(_csrf=csrf,current=password,password='x'*20,confirm='x'*20))
             csrf=token(req('/admin'))
-            req("/admin/logout", dict(_csrf=csrf))
+            assert owner in req('/admin?tab=settings')
+            req('/admin/email',dict(email='another@example.org',current='x'*20),403)
+            req('/admin/email',dict(_csrf=csrf,email='wrong',current='x'*20),422)
+            req('/admin/email',dict(_csrf=csrf,email='another@example.org',current='wrong'),422)
+            changed=req('/admin/email',dict(_csrf=csrf,email='another@example.org',current='x'*20))
+            assert 'another@example.org' in changed
+            csrf=token(changed)
+            login=req("/admin/logout", dict(_csrf=csrf))
+            csrf=token(login)
+            req('/admin/login',dict(_csrf=csrf,email=owner,password='x'*20),401)
+            req('/admin/login',dict(_csrf=csrf,email='another@example.org',password=password),401)
+            assert '0901234567' in req('/admin/login',dict(_csrf=csrf,email='another@example.org',password='x'*20))
+            req('/admin/logout',dict(_csrf=token(req('/admin'))))
             req("/admin/export", code=403)
-            print("PASS metrics, UTC+7, trash/restore, follow-up, password, form, validation, duplicates, privacy, auth, CSRF, filters, notes, CSV, logout")
+            print("PASS email + password, identity changes, metrics, UTC+7, trash/restore, follow-up, password, form, validation, duplicates, privacy, auth, CSRF, filters, notes, CSV, logout")
         except Exception:
             log.flush()
             print((dest/"server.log").read_text(errors="replace")[-1600:])

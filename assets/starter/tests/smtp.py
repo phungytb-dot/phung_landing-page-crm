@@ -98,7 +98,7 @@ if __name__=="__main__":
                     try:csrf=token(call('/admin/login'));break
                     except urllib.error.URLError:time.sleep(.1)
                 call('/admin/smtp',{'_csrf':csrf},403)
-                csrf=token(call('/admin/login',dict(_csrf=csrf,password=(dest/'storage/first-login.txt').read_text().strip())))
+                csrf=token(call('/admin/login',dict(_csrf=csrf,email='admin@example.com',password=(dest/'storage/first-login.txt').read_text().strip())))
                 call('/admin/smtp/test',{},403)
                 config=dict(_csrf=csrf,host='127.0.0.1',port=smtp.server_address[1],username='sender@example.org',sender='sender@example.org',
                             recipient='owner@example.org',sender_name='Xưởng Số',secret=secret,enabled='1')

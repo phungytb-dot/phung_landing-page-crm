@@ -1,19 +1,21 @@
 <?php
 use Slim\Psr7\Response as Reply;
 $app->get('/admin/login',fn($req,$r)=>$auth ? jump($r,'/admin') : $view($r,'login'));
-$app->post('/admin/login',function($req,$r) use($db,$view,$hash,$store){
+$app->post('/admin/login',function($req,$r) use($db,$view,$hash,$store,$account){
     if (!allowed($db,'login',10)) return $view($r->withStatus(429),'login',['error'=>'Vui lòng thử lại sau 5 phút.']);
-    if ($hash==='' || !password_verify(field((array)$req->getParsedBody(),'password'),$hash))
-        return $view($r->withStatus(401),'login',['error'=>'Mật khẩu không đúng.']);
+    $p=(array)$req->getParsedBody();
+    $email=adminEmail($p['email']??null);
+    $verified=$hash!=='' && password_verify(adminPassword($p['password']??null),$hash);
+    if (!$verified || $account==='' || !hash_equals($account,$email))
+        return $view($r->withStatus(401),'login',['error'=>'Email hoặc mật khẩu không đúng.','submitted'=>$email]);
     $afterLogin=($_SESSION['smtp_after_login']??false)?'/admin?tab=smtp':'/admin';
-    session_regenerate_id(true);
-    $_SESSION=['auth'=>hash('sha256',$hash),'last'=>time(),'csrf'=>bin2hex(random_bytes(24))];
+    startAdminSession($account,$hash);
     if (is_file("$store/first-login.txt")) unlink("$store/first-login.txt");
     return jump($r,$afterLogin);
 });
 require __DIR__.'/analytics.php';
 require __DIR__.'/actions.php';
-$app->group('/admin',function($group) use($db,$view,$states,$store,$hash,$smtp){
+$app->group('/admin',function($group) use($db,$view,$states,$store,$hash,$smtp,$account){
     $group->post('/smtp',function($req,$r) use($smtp){
         try { $smtp->save((array)$req->getParsedBody()); }
         catch (InvalidArgumentException $e) { return result($r,422,$e->getMessage()); }
@@ -30,16 +32,25 @@ $app->group('/admin',function($group) use($db,$view,$states,$store,$hash,$smtp){
         session_destroy();
         return jump($r,'/admin/login');
     });
-    $group->post('/password',function($req,$r) use($hash,$store,$db){
+    $group->post('/email',function($req,$r) use($db,$store,$hash){
         $p=(array)$req->getParsedBody();
-        $pass=field($p,'password');
-        if (!allowed($db,'password',8) || !password_verify(field($p,'current'),$hash) ||
-            strlen($pass)<12 || strlen($pass)>72 || $pass!==field($p,'confirm') || str_contains($pass,"\0"))
+        $newEmail=adminEmail($p['email']??null);
+        if (!allowed($db,'password',8) || !$newEmail || !password_verify(adminPassword($p['current']??null),$hash))
+            return result($r,422,'Kiểm tra email mới và mật khẩu hiện tại.');
+        if (!file_put_contents("$store/admin.email",$newEmail.PHP_EOL,LOCK_EX))
+            return result($r,500,'Chưa đổi được email đăng nhập.');
+        startAdminSession($newEmail,$hash);
+        return backToList($req,$r,'Đã đổi email đăng nhập','settings');
+    })->setName('admin.email.update');
+    $group->post('/password',function($req,$r) use($hash,$store,$db,$account){
+        $p=(array)$req->getParsedBody();
+        $pass=adminPassword($p['password']??null);
+        if (!allowed($db,'password',8) || !password_verify(adminPassword($p['current']??null),$hash) ||
+            strlen($pass)<12 || strlen($pass)>72 || $pass!==adminPassword($p['confirm']??null) || str_contains($pass,"\0"))
             return result($r,422,'Kiểm tra mật khẩu cũ, mật khẩu mới và phần xác nhận.');
         $new=password_hash($pass,PASSWORD_DEFAULT);
         if (!file_put_contents("$store/admin.hash",$new,LOCK_EX)) return result($r,500,'Chưa đổi được mật khẩu.');
-        session_regenerate_id(true);
-        $_SESSION=['auth'=>hash('sha256',$new),'last'=>time(),'csrf'=>bin2hex(random_bytes(24))];
+        startAdminSession($account,$new);
         return backToList($req,$r,'Đã đổi mật khẩu','settings');
     });
     $group->post('/new',fn($req,$r)=>saveLead($db,$states,$req,$r,0));

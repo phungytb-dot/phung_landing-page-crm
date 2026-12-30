@@ -10,5 +10,6 @@
 *.log
 first-login.txt
 admin.hash
+admin.email
 .DS_Store
 smtp.key
