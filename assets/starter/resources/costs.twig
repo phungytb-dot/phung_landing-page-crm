@@ -1,0 +1,27 @@
+{% import 'ui.twig' as ui %}
+<section class="box pbox"><h2>Từ lượt xem đến đăng ký</h2>
+<div class="details-grid">
+{% for k,label in {'sessions':'Phiên bắt đầu','clicks':'Trang có nhấn CTA','starts':'Bắt đầu điền form','sent':'Gửi thành công'} %}<div><small>{{label}}</small><strong>{{ui.num(stats[k])}}</strong></div>{% endfor %}
+</div>
+<p class="explain muted">Có {{ui.num(stats.starts-stats.sent)}} lượt bắt đầu chưa gửi thành công. Tính mỗi sự kiện một lần trên một lượt mở trang, theo ngày mở. Phiên mới bắt đầu sau 30 phút không tải trang. Số liệu ghi nhận từ khi nâng cấp.</p>
+</section>
+<section class="box pbox">
+<div class="line"><h2>Hiệu quả chi phí</h2><button class="btn" data-open="cost-entry">Nhập chi phí</button></div>
+<div class="details-grid">
+{% for label,value in {'Chi phí quảng cáo':stats.spend?ui.num(stats.spend)~' ₫':'—','Chi phí / form':stats.spend and stats.forms?ui.num(stats.spend/stats.forms)~' ₫':'—','Chi phí / chốt':stats.spend and stats.won?ui.num(stats.spend/stats.won)~' ₫':'—','ROAS ước tính':stats.spend?(stats.revenue/stats.spend)|number_format(2,',','.')~'×':'—'} %}
+<div><small>{{label}}</small><strong>{{value}}</strong></div>{% endfor %}
+</div><p class="muted explain">Lọc theo nguồn và chiến dịch để đối chiếu đúng nhóm. ROAS lấy tổng giá trị đã chốt trong nhóm chia chi phí đã nhập. Chỉ số phụ thuộc độ đầy đủ của dữ liệu.</p>
+<details class="mt-4"><summary>Chi phí đã ghi · tối đa 30 dòng gần đây</summary>
+{% for c in costs %}<div class="line mail-log"><span>{{c.day}} · {{c.source ?: 'Không gắn nguồn'}} · {{c.campaign ?: 'Không gắn chiến dịch'}}</span><strong>{{ui.num(c.amount)}} ₫</strong></div>{% else %}<p class="muted">Chưa có chi phí cho bộ lọc này.</p>{% endfor %}</details>
+</section>
+<dialog class="popup" id="cost-entry">
+<form class="grid gap-4" data-save method="post" action="{{url_for('reports.spend')}}?{{qs}}">
+{{ui.csrf(csrf)}}<div class="line"><h2>Chi phí quảng cáo</h2><button type="button" class="sq" data-close aria-label="Đóng">{{ui.icon('x')}}</button></div>
+<label>Ngày<input type="date" name="day" required value="{{f.to}}"></label>
+{% for k,title in {'source':'Nguồn','campaign':'Chiến dịch'} %}
+<label>{{title}}<input name="{{k}}" value="{{f[k]=='~none'?'':f[k]}}" maxlength="150" list="{{k}}-values"></label>
+<datalist id="{{k}}-values">{% for item in options[k] %}<option value="{{item}}"></option>{% endfor %}</datalist>{% endfor %}
+<label>Chi phí (VND)<input type="number" required min="0" max="999999999999" name="amount"></label>
+<small>Lưu sẽ thay số tiền cùng ngày, nguồn và chiến dịch. Nhập 0 để xóa khoản đó.</small>
+<p class="danger" role="alert"></p><button class="btn primary">Lưu chi phí</button>
+</form></dialog>

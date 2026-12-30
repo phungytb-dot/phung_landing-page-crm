@@ -32,6 +32,10 @@ Trên Windows dùng `py -3` thay cho `python3`. Nếu dùng uv, chạy `uv run -
 
 Bộ cài giữ nguyên các skill đã có, kể cả phiên bản đã tùy chỉnh. Nếu một thư mục trùng tên thiếu tệp cần thiết, kiểm tra thông báo và sao lưu trước khi thay thế. Chạy lại để bổ sung phần còn thiếu. Xem phiên bản đã ghim trong [scripts/install.py](scripts/install.py). Không cài hook toàn máy. BMAD cần [uv](https://docs.astral.sh/uv/) khi chạy các công cụ riêng và có thể cần `$bmad setup` trong dự án cụ thể. Bản mẫu PHP chạy độc lập sau khi đã cài.
 
+## Nâng cấp lên V2
+
+Từ bản mới giải nén, chạy `python3 scripts/install.py --update-kit` rồi `python3 scripts/install.py --check`. Trên Windows dùng `py -3`. Bộ cài chuyển bản skill cũ sang thư mục lpcrm-backup-* cạnh thư mục skills, giữ nguyên các bộ kỹ năng đã có và bổ sung phần thiếu. Lệnh cài mặc định vẫn giữ bản hiện có. Để cập nhật website đã tạo, sao lưu dữ liệu và đối chiếu mã tùy chỉnh theo [hướng dẫn vận hành](assets/starter/HUONG-DAN.md#vận-hành).
+
 ## Dùng trong Codex
 
 Mở một cuộc trò chuyện Codex mới trong thư mục làm việc. Nếu chưa thấy skill, khởi động lại Codex.
@@ -55,7 +59,7 @@ python3 tests/smoke.py
 php -S 127.0.0.1:8080 -t public public/index.php
 ```
 
-Mở [landing page](http://127.0.0.1:8080/) hoặc [quản trị](http://127.0.0.1:8080/admin). Đăng nhập bằng **email quản trị và mật khẩu**. Email mẫu là `admin@example.com`. Lưu mật khẩu ở `storage/first-login.txt` vào nơi riêng trước lần đăng nhập thành công đầu tiên. File tự xóa sau lần đăng nhập đó. Dừng máy chủ bằng Ctrl+C. Tùy chỉnh nội dung trong `config/site.json`. Chỉ dùng máy chủ PHP tích hợp để thử cục bộ.
+Mở [landing page](http://127.0.0.1:8080/) hoặc [quản trị](http://127.0.0.1:8080/admin). Đăng nhập bằng **email quản trị và mật khẩu**. Email mẫu là `admin@example.com`. Lưu mật khẩu ở `storage/first-login.txt` vào nơi riêng trước lần đăng nhập thành công đầu tiên. File tự xóa sau lần đăng nhập đó. Dừng máy chủ bằng Ctrl+C. Biên tập nội dung trong **Trang đích**. Tệp `config/site.json` cung cấp dữ liệu ban đầu. Chỉ dùng máy chủ PHP tích hợp để thử cục bộ.
 
 ## Tài khoản quản trị
 
@@ -68,6 +72,16 @@ Email được lưu riêng trong storage/admin.email và độc lập với cấ
 Khi nâng cấp từ phiên bản chỉ có mật khẩu, chạy lệnh sau trong thư mục dự án. Lệnh bổ sung email, giữ nguyên mật khẩu và dữ liệu khách hàng. Phiên đăng nhập cũ sẽ hết hiệu lực.
 
     php bin/admin.php --email=owner@example.org
+
+## Tính năng V2
+
+![Trình biên tập trang đích](docs/studio.png)
+
+- Chọn từ 10 mẫu nội dung và 3 bố cục. Thay màu, font, ảnh WebP và thứ tự các khối. Lưu nháp, xem trước, xuất bản và khôi phục.
+- Cấu hình tiêu đề, mô tả, ảnh chia sẻ, canonical, JSON-LD, robots và sitemap theo tên miền HTTPS.
+- Theo dõi từ lượt xem tới gửi form, chi phí theo UTM và ROAS ước tính. Nhập chi phí thủ công.
+- Bật xác thực hai bước TOTP trong Cài đặt. Theo dõi nhật ký, sao lưu SQLite và hàng đợi thử lại SMTP trong Vận hành. Chủ máy tự đặt lịch chạy lệnh.
+- Slim 4 dùng PHP-DI để cấp dịch vụ cho controller, middleware PSR-15 ghi nhật ký bằng Monolog. Xem [cách chạy kiểm thử](assets/starter/HUONG-DAN.md#kiểm-tra-bản-phát-hành).
 
 ## Làm việc trong admin
 

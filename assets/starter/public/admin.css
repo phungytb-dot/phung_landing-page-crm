@@ -160,3 +160,42 @@ body:has(dialog[open]){overflow:hidden}
 .crm .mail-toggle input[type=checkbox]{width:19px;height:19px;min-height:0;flex:none;margin:0;accent-color:var(--primary)}
 .mail-grid [role=alert]:empty{display:none}
 @media(max-width:840px){.mail-grid{grid-template-columns:minmax(0,1fr)}}
+
+.studio{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(335px,1fr);align-items:start;gap:20px}
+.studio-edit [data-panel],.studio-edit .pair{display:grid;gap:15px;min-width:0}
+.studio-tabs,.template-bar,.block-row,.block-row label{display:flex;align-items:center;gap:8px}
+.studio-tabs{margin:15px 0;flex-wrap:wrap;border-bottom:1px solid var(--line)}
+.studio-tabs button{font-weight:570;font-size:13px;padding:10px 5px;border-bottom:2px solid transparent;color:var(--muted)}
+.studio-tabs button[aria-pressed=true]{border-color:var(--primary);color:var(--primary)}
+.template-bar{align-items:end;padding:15px;background:#f5f6ff;border-radius:12px}
+.template-bar label,.block-row label{flex:1}
+.studio .block-row input[type=checkbox]{width:19px;height:19px;min-height:0;margin:0;accent-color:var(--primary)}
+.block-row{padding:8px 0;border-bottom:1px solid var(--line)}
+.crm .studio input[type=color]{padding:4px;cursor:pointer}
+.studio .pair{gap:1px;margin:12px 0;padding:12px;background:var(--bg);border-radius:10px}
+.studio .pair button{margin-top:10px}
+.studio-actions{position:sticky;bottom:0;background:white;padding:14px 0 0;border-top:1px solid var(--line);margin-top:16px}
+.studio-actions p:not(:empty){margin-bottom:10px}
+.studio-edit{min-width:0}
+.studio .tools{justify-content:end}
+.mock{border:1px solid var(--line);margin:17px 0;overflow:hidden;border-radius:12px;container-type:inline-size}
+.mock-brand{padding:14px 18px;font-weight:720;font-size:14px;color:var(--base)}
+.mock-inner{display:flex;align-items:center;gap:6%;padding:9% 5%;background:var(--base);color:#fafaf4}
+.mock-inner>div:first-child{flex:1;min-width:0}
+.mock-inner h3,.mock-inner em{font-size:5.3cqw;line-height:1.15;letter-spacing:-.03em;font-weight:700}
+.mock-inner h3{margin-top:10px}
+.mock-inner em{color:var(--pop);display:block}
+.mock.editorial em{font-family:"Times New Roman",serif;font-weight:400}
+.mock-inner small,.mock-inner p{font-size:2.45cqw;color:white}
+.mock-inner p{margin-top:10px}
+.mock-form{background:white;border-radius:8px;padding:4%;width:42%;color:var(--base);display:grid;gap:8px;font-size:2.6cqw}
+.mock-form i{display:block;border:1px solid #ccd4e2;height:5cqw;border-radius:4px}
+.mock-form span{background:var(--pop);font-weight:670;text-align:center;padding:6px 2px;border-radius:4px}
+.mock.reverse .mock-inner{flex-direction:row-reverse}
+.mock.center .mock-inner{flex-direction:column;text-align:center}
+.mock.center .mock-form{width:75%;margin-top:18px}
+.seo-snippet{padding:18px;border:1px solid var(--line);border-radius:12px}
+.seo-snippet strong{display:block;color:#283aa7;font-size:19px;margin:6px 0}
+.crm .studio input[type=file]{border:none;padding:5px 0;font-size:12px}
+.studio input::file-selector-button{background:#f0f2fb;padding:7px 12px;border-radius:6px;margin-right:10px;cursor:pointer}
+@media(max-width:960px){.studio{grid-template-columns:minmax(0,1fr)}.mock{max-width:450px}.studio-edit .mail-pair{grid-template-columns:1fr}}

@@ -117,9 +117,18 @@ if __name__=="__main__":
                 call('/admin/smtp/test',dict(_csrf=csrf),502)
                 call('/api/leads',dict(lead,phone='0900000001'),201)
                 assert '0900000001' in call('/admin?tab=leads')
+                import sqlite3
+                db=sqlite3.connect(dest/'storage/database.sqlite')
+                assert db.execute('SELECT COUNT(*) FROM retries').fetchone()[0]==1
+                db.execute("UPDATE retries SET next_at=datetime('now','-1 minute')")
+                db.commit()
+                call('/admin/smtp',dict(config,mode=mode))
+                subprocess.run([php,'-d','openssl.cafile='+str(dest/'cert.pem'),'bin/maintenance.php','retry-mail'],cwd=dest,check=True)
+                assert db.execute('SELECT COUNT(*) FROM retries').fetchone()[0]==0
+                db.close()
                 call('/admin/smtp',dict(config,mode=mode,enabled='0'))
                 call('/api/leads',dict(lead,phone='0900000002'),201)
-                assert len(messages)==3
+                assert len(messages)==4
                 assert secret.encode() not in (dest/'storage/database.sqlite').read_bytes()
                 print('PASS SMTPS, STARTTLS, auth, admin test, CSRF, duplicate, failure isolation, disabled, secret handling')
             finally:

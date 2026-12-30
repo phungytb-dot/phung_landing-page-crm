@@ -11,7 +11,7 @@ function scope(array $q, array $states): array {
     foreach (['tab','q','source','campaign','status','period','from','to','sort','due'] as $k) $f[$k]=mb_substr(field($q,$k),0,150);
     if (field($q,'date')!=='') $f['from']=$f['to']=field($q,'date');
     if (!$f['tab']) $f['tab']=($f['q']!=='' || $f['status']!=='')?'leads':'home';
-    if (!in_array($f['tab'],['home','reports','leads','tasks','trash','settings','smtp'],true)) $f['tab']='home';
+    if (!in_array($f['tab'],['home','reports','leads','tasks','trash','settings','smtp','studio','operations'],true)) $f['tab']='home';
     if (!isset($states[$f['status']])) $f['status']='';
     $today=localNow();
     $day=$today->format('Y-m-d');
@@ -67,6 +67,9 @@ function metrics(PDO $db,array $f): array {
         COUNT(CASE WHEN manual=0 THEN 1 END) forms,COUNT(CASE WHEN status='won' THEN 1 END) won,
         COALESCE(SUM(CASE WHEN status='won' THEN amount ELSE 0 END),0) revenue FROM leads$where",$args)->fetch();
     $stats['views']=(int)query($db,"SELECT SUM(hits) FROM pageviews$vw",$va)->fetchColumn();
+    $events=query($db,"SELECT SUM(sessions) sessions,SUM(starts) starts,SUM(clicks) clicks,SUM(sent) sent FROM funnel$vw",$va)->fetch();
+    foreach($events as $k=>$v) $stats[$k]=(int)$v;
+    $stats['spend']=(int)query($db,"SELECT SUM(amount) FROM costs$vw",$va)->fetchColumn();
     $stats['rate']=pct($stats['won'],$stats['total']);
     $stats['submit']=pct($stats['forms'],$stats['views']);
     return $stats;
@@ -105,5 +108,6 @@ function analytics(PDO $db,array $f): array {
     $rest=$stats['total']-array_sum(array_column($sources,'total'));
     if ($rest) $sources[]=['label'=>'Khác','total'=>$rest,'share'=>pct($rest,$stats['total']),'other'=>true];
     $statusCounts=array_column($groups['status'],'total','label');
-    return compact('stats','prev','prior','series','groups','sources','statusCounts');
+    $costs=query($db,"SELECT * FROM costs$vw ORDER BY day DESC, amount DESC LIMIT 30",$va)->fetchAll();
+    return compact('costs','stats','prev','prior','series','groups','sources','statusCounts');
 }

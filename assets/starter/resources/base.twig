@@ -3,16 +3,39 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{% block title %}{{ site.title }}{% endblock %} · {{ site.brand }}</title>
+<title>{{site.title}} · {{site.brand}}</title>
+<meta name="description" content="{{site.meta ?: site.description}}">
+<meta property="og:locale" content="vi_VN">
+<meta property="og:type" content="website">
+<meta property="og:title" content="{{site.title}}">
+<meta property="og:site_name" content="{{site.brand}}">
+<meta property="og:description" content="{{site.meta ?: site.description}}">
+<meta name="theme-color" content="{{site.color}}">
+<meta name="twitter:card" content="{{site.image?'summary_large_image':'summary'}}">
+{% if site.icon %}<link rel="icon" href="{{site.icon}}">{% endif %}
+{% if site.image %}<meta property="og:image" content="{{site.image starts with '/' ? site.domain~site.image : site.image}}">{% endif %}
+{% if site.domain and not preview %}
+<link rel="canonical" href="{{site.domain}}/"><meta property="og:url" content="{{site.domain}}/">
+<script type="application/ld+json">{{schema|raw}}</script>
+{% else %}<meta name="robots" content="noindex,nofollow">{% endif %}
 <link rel="stylesheet" href="/app.css">
 <script defer src="/app.js"></script><script defer src="/alpine.js"></script>
 </head>
-<body>
+<body class="site {{site.layout}} {{site.font}}" style="--ink:{{site.color}};--leaf:{{site.accent}}">
+{% if preview %}<div class="preview-note">Xem trước bản nháp · Không thu dữ liệu <a href="/admin?tab=studio">Về trình chỉnh sửa →</a></div>{% endif %}
 <header class="wrap flex items-center justify-between gap-4 py-5">
-<a class="flex gap-2 items-center font-bold text-xl tracking-tight" href="/">
-<svg width="32" height="32" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><path d="M0 14h13L7 1h8l4 10L24 1h8l-8 14 8 1v6h-9l4 9h-8l-4-9-6 9H0l8-11H0z"/></svg>{{ site.brand }}</a>
+<a class="flex gap-2 items-center font-bold text-xl tracking-tight" href="{{preview?'#':'/'}}">
+{% if site.logo %}<img src="{{site.logo}}" alt="" width="40" height="40" class="object-contain">
+{% else %}<svg width="32" height="32" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><path d="M0 14h13L7 1h8l4 10L24 1h8l-8 14 8 1v6h-9l4 9h-8l-4-9-6 9H0l8-11H0z"/></svg>{% endif %}{{site.brand}}</a>
 {% block nav %}{% endblock %}
 </header>
 <main>{% block main %}{% endblock %}</main>
-<footer class="wrap py-10 text-sm font-bold">{{ site.brand }}</footer>
+<footer class="wrap py-10 text-sm">
+<div class="flex gap-5 flex-wrap items-center"><strong>{{site.brand}}</strong>
+{% if site.phone %}<a href="tel:{{site.phone}}">Gọi {{site.phone}}</a>{% endif %}
+{% if site.zalo %}<a href="https://zalo.me/{{site.zalo}}" rel="noopener noreferrer">Zalo</a>{% endif %}
+{% if site.facebook %}<a href="{{site.facebook}}" rel="noopener noreferrer">Facebook</a>{% endif %}
+</div>
+{% if site.privacy %}<details id="privacy" class="mt-4"><summary>Chính sách bảo mật</summary><p class="mt-2 whitespace-pre-line">{{site.privacy}}</p></details>{% endif %}
+</footer>
 </body></html>

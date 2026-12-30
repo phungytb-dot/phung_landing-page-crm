@@ -1,6 +1,6 @@
 {% extends 'frame.twig' %}
 {% import 'ui.twig' as ui %}
-{% set nav={'home':['Tổng quan','layout-dashboard'],'leads':['Khách hàng','users-round'],'tasks':['Lịch gọi lại','calendar-clock'],'reports':['Báo cáo','chart-no-axes-combined'],'trash':['Thùng rác','trash-2'],'smtp':['Email SMTP','mail'],'settings':['Cài đặt','settings-2']} %}
+{% set nav={'home':['Tổng quan','layout-dashboard'],'leads':['Khách hàng','users-round'],'tasks':['Lịch gọi lại','calendar-clock'],'reports':['Báo cáo','chart-no-axes-combined'],'studio':['Trang đích','pencil-line'],'operations':['Vận hành','clock-3'],'trash':['Thùng rác','trash-2'],'smtp':['Email SMTP','mail'],'settings':['Cài đặt','settings-2']} %}
 {% block title %}{{nav[tab][0]}}{% endblock %}
 {% block content %}
 <div class="shell" x-data="{menu:false}" @keydown.escape.window="menu=false">
@@ -9,7 +9,7 @@
 <div class="flex items-center justify-between">{{ui.brand(site.brand)}}<button class="sq mobile" @click="menu=false" aria-label="Đóng menu">{{ui.icon('x')}}</button></div>
 <nav>
 {% for key,item in nav %}
-{% if key=='home' %}<h3>Không gian làm việc</h3>{% elseif key=='trash' %}<h3>Quản lý</h3>{% endif %}
+{% if key=='home' %}<h3>Không gian làm việc</h3>{% elseif key=='studio' %}<h3>Quản lý</h3>{% endif %}
 <a href="/admin?tab={{key}}" {% if key==tab %}aria-current="page"{% endif %}>{{ui.icon(item[1])}}{{item[0]}}
 {% if key=='leads' and counts.fresh %}<b title="Chưa xử lý">{{counts.fresh}}</b>{% elseif key=='tasks' and counts.late %}<b class="red" title="Quá hạn">{{counts.late}}</b>{% endif %}</a>
 {% endfor %}
@@ -33,8 +33,8 @@
 {% if notice %}<p role="status" class="notice" x-data="{show:true}" x-show="show" x-init="setTimeout(()=>show=false,4200)">{{ui.icon('circle-check-big')}}{{notice}}</p>{% endif %}
 {% set dashboard=tab in ['home','reports'] %}
 <div class="pagehead"><div><h1>{{nav[tab][0]}}</h1>
-<p class="muted mt-1">{{ {'home':'Hiệu quả thu hút và chăm sóc khách hàng','reports':'Phân tích theo ngày đăng ký và nguồn tiếp cận','tasks':'Lịch hẹn đang mở, ưu tiên cuộc gọi sớm nhất','leads':'Quản lý thông tin và tiến độ chăm sóc','trash':'Khôi phục đăng ký để đưa vào báo cáo trở lại','smtp':'Kết nối máy chủ gửi thư và nhận thông báo đăng ký mới','settings':'Tài khoản quản trị và bảo mật'}[tab] }}</p></div>
-{% if tab not in ['settings','smtp'] %}
+<p class="muted mt-1">{{ {'home':'Hiệu quả thu hút và chăm sóc khách hàng','reports':'Phân tích theo ngày đăng ký và nguồn tiếp cận','tasks':'Lịch hẹn đang mở, ưu tiên cuộc gọi sớm nhất','leads':'Quản lý thông tin và tiến độ chăm sóc','studio':'Soạn nội dung, xem trước và xuất bản trang của bạn','operations':'Tình trạng ứng dụng và nhật ký thao tác','trash':'Khôi phục đăng ký để đưa vào báo cáo trở lại','smtp':'Kết nối máy chủ gửi thư và nhận thông báo đăng ký mới','settings':'Tài khoản quản trị và bảo mật'}[tab] }}</p></div>
+{% if tab not in ['settings','smtp','studio','operations'] %}
 <div class="tools">
 {% if dashboard %}<button data-open="filters" class="btn">{{ui.icon('calendar-days')}}{{f.from|date('d/m/Y')}} – {{f.to|date('d/m/Y')}} {{ui.icon('chevron-down')}}</button>{% endif %}
 <a class="btn" href="/admin/export?{{qs}}">{{ui.icon('download')}}Xuất CSV</a>
@@ -51,7 +51,7 @@
 {% if f.source or f.campaign %}<div class="filter-note">Đang lọc · {{f.source=='~none'?'Không gắn nguồn':f.source}} {{f.campaign=='~none'?'Không gắn chiến dịch':f.campaign}} <a class="link" href="/admin?tab={{tab}}&from={{f.from}}&to={{f.to}}">Bỏ lọc</a></div>{% endif %}
 {% include 'dashboard.twig' %}
 {% endif %}
-{% if tab=='smtp' %}{% include 'smtp.twig' %}{% elseif tab=='settings' %}
+{% if tab=='studio' %}{% include 'studio.twig' %}{% elseif tab=='operations' %}{% include 'operations.twig' %}{% elseif tab=='smtp' %}{% include 'smtp.twig' %}{% elseif tab=='settings' %}
 <section class="box pbox max-w-xl">
 <form class="grid gap-5" action="{{url_for('admin.email.update')}}" method="post" data-save>
 <div><h2>Email quản trị</h2><p class="muted mt-1">Địa chỉ dùng để đăng nhập. Thay đổi này không ảnh hưởng đến email gửi và nhận thông báo SMTP.</p></div>
@@ -66,6 +66,17 @@
 <label>Mật khẩu mới · 12–72 byte<input type="password" name="password" required minlength="12" maxlength="72" autocomplete="new-password"></label>
 <label>Nhập lại mật khẩu mới<input type="password" name="confirm" required autocomplete="new-password"></label>
 <p role="alert" class="danger"></p><button class="btn primary">Lưu mật khẩu</button></form></section>
+<section class="box pbox max-w-xl">
+<form action="{{url_for('admin.factor')}}" data-save method="post" class="grid gap-4">
+{{ui.csrf(csrf)}}<input type="hidden" name="mode" value="{{hasOtp?'disable':'enable'}}">
+<div class="line"><h2>Xác thực hai bước</h2>{{ui.state(hasOtp?'won':'later',hasOtp?'Đã bật':'Đang tắt')}}</div>
+{% if not hasOtp %}<details><summary>Thiết lập ứng dụng xác thực</summary>
+<p class="muted my-3">Nhập khóa bên dưới vào ứng dụng xác thực theo thời gian (TOTP, 6 chữ số, 30 giây). Hoàn tất trong 10 phút. Giữ khóa riêng tư và không gửi qua chat.</p><code id="enrollment">{{enroll}}</code></details>{% endif %}
+<label>Mật khẩu hiện tại<input name="current" type="password" required autocomplete="current-password"></label>
+<label>Mã mới từ ứng dụng<input name="otp" inputmode="numeric" maxlength="6" pattern="[0-9]{6}" autocomplete="one-time-code" required></label>
+<p role="alert" class="danger"></p>
+<button class="btn">{{hasOtp?'Tắt':'Bật'}} xác thực hai bước</button>
+</form></section>
 {% elseif tab!='reports' %}{% include 'inbox.twig' %}{% endif %}
 {% endif %}
 {% include 'editor.twig' with {'l':{},'id':'new','qs':'tab=leads'} %}

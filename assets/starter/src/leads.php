@@ -1,5 +1,5 @@
 <?php
-$app->post('/api/leads',function($req,$r) use($db,$smtp){
+$app->post('/api/leads',function($req,$r) use($db,$smtp,$funnel){
     if (!allowed($db,'form',15)) return result($r,429,'Bạn gửi quá nhanh. Hãy thử lại sau 5 phút.');
     $p=(array)$req->getParsedBody();
     $name=field($p,'name');
@@ -19,6 +19,7 @@ $app->post('/api/leads',function($req,$r) use($db,$smtp){
     $created=$s->rowCount()>0;
     if ($created) {
         $leadId=(int)$db->lastInsertId();
+        try { $funnel->event(field($p,'page_id'),'sent'); } catch (Throwable) { error_log('Funnel unavailable'); }
         session_write_close();
         $smtp->send($leadId);
     }

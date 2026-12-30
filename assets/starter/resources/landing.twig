@@ -1,8 +1,8 @@
 {% extends "base.twig" %}
 {% block nav %}
 <nav class="flex items-center gap-6 text-sm font-bold">
-<a class="hidden sm:block" href="#noi-dung">Nội dung</a>
-<a class="hidden sm:block" href="#faq">Giải đáp</a>
+{% if 'benefits' in blocks and site.benefits %}<a class="hidden sm:block" href="#noi-dung">Nội dung</a>{% endif %}
+{% if 'faq' in blocks and site.faq %}<a class="hidden sm:block" href="#faq">Giải đáp</a>{% endif %}
 <a class="btn" href="#dang-ky">{{ site.cta }} ↘</a>
 </nav>
 {% endblock %}
@@ -13,13 +13,16 @@
 <p class="eyebrow flex items-center gap-3"><span class="dot"></span>{{ site.intro }}</p>
 <h1 class="mt-6 font-bold">{{ site.headline }}<br><em>{{ site.highlight }}</em></h1>
 <p class="text-lg md:text-xl max-w-lg mt-6 leading-relaxed">{{ site.description }}</p>
-<svg class="mt-6 w-full max-w-lg hidden lg:block" viewBox="0 0 500 170" fill="none" aria-hidden="true">
-{% for i in 0..17 %}<path d="M 1 {{ 32+i*5 }} C 148 {{ 190-i*6 }}, 215 {{ -64+i*12 }}, 366 {{ 78+i*4 }}" stroke="#76b49d" stroke-width="1.5"/>{% endfor %}
-<g transform="translate(408 83)" fill="#d1f977">{% for i in 0..11 %}<rect width="21" height="60" x="-10.5" y="-80" transform="rotate({{i*30}})"/>{% endfor %}</g>
-</svg>
+{% if site.video %}<a class="inline-block mt-4 underline" href="{{site.video}}" rel="noopener noreferrer" target="_blank">Xem video ↗</a>{% endif %}
+{% if site.image %}<img class="hero-pic" src="{{site.image}}" alt="{{site.title}}" width="960" height="540" fetchpriority="high">
+{% else %}<svg class="mt-6 w-full max-w-lg hidden lg:block" viewBox="0 0 500 170" fill="none" aria-hidden="true">
+{% for i in 0..17 %}<path d="M 1 {{ 32+i*5 }} C 148 {{ 190-i*6 }}, 215 {{ -64+i*12 }}, 366 {{ 78+i*4 }}" stroke="var(--leaf)" opacity=".5" stroke-width="1.5"/>{% endfor %}
+<g transform="translate(408 83)" fill="var(--leaf)">{% for i in 0..11 %}<rect width="21" height="60" x="-10.5" y="-80" transform="rotate({{i*30}})"/>{% endfor %}</g>
+</svg>{% endif %}
 </div>
-<form class="panel grid gap-4" id="dang-ky" action="/api/leads" method="post" x-data="registration" @submit.prevent="send">
+<form class="panel grid gap-4" id="dang-ky" action="/api/leads" method="post" x-data="registration" @submit.prevent="{{preview?'false':'send'}}">
 <h2 class="text-2xl font-bold tracking-tight">{{ site.form_title }}</h2>
+<input type="hidden" name="page_id" value="{{pageId}}">
 <input type="hidden" name="_csrf" value="{{ csrf }}">
 <input type="text" name="company_url" tabindex="-1" autocomplete="off" hidden>
 <label>Họ và tên *<input name="name" maxlength="100" required autocomplete="name" placeholder="Tên của bạn"></label>
@@ -27,12 +30,15 @@
 <label>Email <span>(tùy chọn)</span><input name="email" type="email" maxlength="254" autocomplete="email" placeholder="ban@example.com"></label>
 <details><summary class="text-sm font-bold">Thêm lời nhắn</summary><textarea name="message" aria-label="Lời nhắn" maxlength="1500"></textarea></details>
 <label class="flex items-start gap-3 text-sm font-normal"><input class="size-5 shrink-0" type="checkbox" name="consent" value="1" required>{{ site.purpose }}</label>
-<button class="btn py-4" :disabled="busy || done"><span x-show="!busy && !done">{{ site.cta }} →</span><span x-cloak x-show="busy">Đang gửi…</span><span x-cloak x-show="done">Đã đăng ký ✓</span></button>
+{% if site.privacy %}<a class="text-sm underline" href="#privacy" onclick="document.getElementById('privacy').open=true">Đọc chính sách bảo mật</a>{% endif %}
+{% if preview %}<button type="button" class="btn" disabled>Đang xem trước</button>{% else %}<button class="btn py-4" :disabled="busy || done"><span x-show="!busy && !done">{{ site.cta }} →</span><span x-cloak x-show="busy">Đang gửi…</span><span x-cloak x-show="done">Đã đăng ký ✓</span></button>{% endif %}
 <p x-show="feedback" x-cloak role="status" aria-live="polite" x-text="feedback" :class="done ? 'success':'error'"></p>
 </form>
 </div>
 </section>
-<section id="noi-dung" class="wrap py-16">
+{% for block in blocks %}
+{% if block=='benefits' and site.benefits %}
+<section id="noi-dung"  class="wrap py-16">
 <h2 class="text-3xl font-bold tracking-tight">{{ site.section }}</h2>
 <div class="mt-8 grid md:grid-cols-3 gap-8">
 {% for benefit in site.benefits %}<article class="border-t pt-5">
@@ -41,8 +47,11 @@
 </article>{% endfor %}
 </div>
 </section>
-<section id="faq" class="wrap pb-12">
+ {% elseif block=='offer' and (site.price or site.offer) %}
+<section id="offer" class="wrap py-6"><div class="offer-box"><div><h2 class="text-3xl font-bold">{{site.price}}</h2><p class="mt-2">{{site.offer}}</p></div><a class="btn alt" href="#dang-ky">{{site.cta}} →</a></div></section>
+{% elseif block=='faq' and site.faq %}<section id="faq" class="wrap py-12">
 <h2 class="text-3xl font-bold tracking-tight mb-5">Câu hỏi thường gặp</h2>
 {% for pair in site.faq %}<details class="border-t py-4"><summary class="font-bold">{{ pair[0] }}</summary><p class="mt-3">{{ pair[1] }}</p></details>{% endfor %}
 <a href="#dang-ky" class="btn mt-5">{{ site.cta }} ↑</a></section>
+{% endif %}{% endfor %}
 {% endblock %}

@@ -22,21 +22,37 @@ $app->post('/admin/first-email',function($req,$r) use($canSetup,$db,$hash,$store
     return jump($r,'/admin/login');
 })->setName('admin.first-email');
 $app->get('/admin/login',fn($req,$r)=>$auth ? jump($r,'/admin') : $view($r,'login'));
-$app->post('/admin/login',function($req,$r) use($db,$view,$hash,$store,$account){
+$app->post('/admin/login',function($req,$r) use($db,$view,$hash,$store,$account,$factor){
     if (!allowed($db,'login',10)) return $view($r->withStatus(429),'login',['error'=>'Vui lòng thử lại sau 5 phút.']);
     $p=(array)$req->getParsedBody();
     $email=adminEmail($p['email']??null);
     $verified=$hash!=='' && password_verify(adminPassword($p['password']??null),$hash);
-    if (!$verified || $account==='' || !hash_equals($account,$email))
-        return $view($r->withStatus(401),'login',['error'=>'Email hoặc mật khẩu không đúng.','submitted'=>$email]);
-    $afterLogin=($_SESSION['smtp_after_login']??false)?'/admin?tab=smtp':'/admin';
-    startAdminSession($account,$hash);
+    if (!$verified || $account==='' || !hash_equals($account,$email) ||
+        ($factor->enabled() && !$factor->consume(field($p,'otp'))))
+        return $view($r->withStatus(401),'login',['error'=>$factor->enabled()?'Thông tin đăng nhập hoặc mã xác thực không đúng.':'Email hoặc mật khẩu không đúng.','submitted'=>$email]);
+    $afterLogin='/admin'.(!empty($_SESSION['redirect_tab'])?'?tab='.$_SESSION['redirect_tab']:'');
+    startAdminSession($account,$hash,$factor->generation());
     if (is_file("$store/first-login.txt")) unlink("$store/first-login.txt");
     return jump($r,$afterLogin);
 });
 require __DIR__.'/analytics.php';
 require __DIR__.'/actions.php';
-$app->group('/admin',function($group) use($db,$view,$states,$store,$hash,$smtp,$account){
+$app->group('/admin',function($group) use($db,$view,$states,$store,$hash,$smtp,$account,$content,$factor){
+    $group->post('/factor',function($req,$r) use($db,$hash,$account,$factor){
+        $input=(array)$req->getParsedBody();
+        $active=$factor->enabled();
+        if (!allowed($db,'factor',6) || !password_verify(adminPassword($input['current']??null),$hash) ||
+            field($input,'mode')!==($active?'disable':'enable') ||
+            !($active?$factor->consume(field($input,'otp')):$factor->enable(field($input,'otp'))))
+            return result($r,422,'Mật khẩu hoặc mã không hợp lệ. Nếu mã đã dùng, hãy chờ mã mới.');
+        if ($active) $factor->reset();
+        startAdminSession($account,$hash,$factor->generation());
+        return backToList($req,$r,$active?'Đã tắt xác thực hai bước':'Đã bật xác thực hai bước','settings');
+    })->setName('admin.factor');
+    $group->get('/preview',[\Phung\Website::class,'preview'])->setName('studio.preview');
+    $group->post('/content',[\Phung\Website::class,'save'])->setName('studio.save');
+    $group->post('/media',[\Phung\Website::class,'media'])->setName('studio.media');
+    $group->post('/spend',[\Phung\Website::class,'spend'])->setName('reports.spend');
     $group->post('/smtp',function($req,$r) use($smtp){
         try { $smtp->save((array)$req->getParsedBody()); }
         catch (InvalidArgumentException $e) { return result($r,422,$e->getMessage()); }
@@ -53,17 +69,17 @@ $app->group('/admin',function($group) use($db,$view,$states,$store,$hash,$smtp,$
         session_destroy();
         return jump($r,'/admin/login');
     });
-    $group->post('/email',function($req,$r) use($db,$store,$hash){
+    $group->post('/email',function($req,$r) use($db,$store,$hash,$factor){
         $p=(array)$req->getParsedBody();
         $newEmail=adminEmail($p['email']??null);
         if (!allowed($db,'password',8) || !$newEmail || !password_verify(adminPassword($p['current']??null),$hash))
             return result($r,422,'Kiểm tra email mới và mật khẩu hiện tại.');
         if (!file_put_contents("$store/admin.email",$newEmail.PHP_EOL,LOCK_EX))
             return result($r,500,'Chưa đổi được email đăng nhập.');
-        startAdminSession($newEmail,$hash);
+        startAdminSession($newEmail,$hash,$factor->generation());
         return backToList($req,$r,'Đã đổi email đăng nhập','settings');
     })->setName('admin.email.update');
-    $group->post('/password',function($req,$r) use($hash,$store,$db,$account){
+    $group->post('/password',function($req,$r) use($hash,$store,$db,$account,$factor){
         $p=(array)$req->getParsedBody();
         $pass=adminPassword($p['password']??null);
         if (!allowed($db,'password',8) || !password_verify(adminPassword($p['current']??null),$hash) ||
@@ -71,7 +87,7 @@ $app->group('/admin',function($group) use($db,$view,$states,$store,$hash,$smtp,$
             return result($r,422,'Kiểm tra mật khẩu cũ, mật khẩu mới và phần xác nhận.');
         $new=password_hash($pass,PASSWORD_DEFAULT);
         if (!file_put_contents("$store/admin.hash",$new,LOCK_EX)) return result($r,500,'Chưa đổi được mật khẩu.');
-        startAdminSession($account,$new);
+        startAdminSession($account,$new,$factor->generation());
         return backToList($req,$r,'Đã đổi mật khẩu','settings');
     });
     $group->post('/new',fn($req,$r)=>saveLead($db,$states,$req,$r,0));
@@ -86,7 +102,7 @@ $app->group('/admin',function($group) use($db,$view,$states,$store,$hash,$smtp,$
         catch (InvalidArgumentException $e) {return result($r,422,$e->getMessage());}
         return csvDownload($db,$r,$f,$states);
     });
-    $group->get('',function($req,$r) use($db,$view,$states,$smtp){
+    $group->get('',function($req,$r) use($db,$view,$states,$smtp,$content,$store,$factor){
         $q=$req->getQueryParams();
         try { $f=scope($q,$states); }
         catch (InvalidArgumentException $e) {return $view($r->withStatus(422),'admin',['invalid'=>$e->getMessage(),'tab'=>'home']);}
@@ -94,6 +110,20 @@ $app->group('/admin',function($group) use($db,$view,$states,$store,$hash,$smtp,$
         [$where,$values]=conditions($f);
         $summary=in_array($tab,['home','reports']);
         $report=$summary?analytics($db,$f):($tab==='smtp'?$smtp->dashboard():[]);
+        if($tab==='settings') $report['enroll']=$factor->enrollment();
+        if($tab==='studio') $report=$content->editor();
+        if($tab==='operations') {
+            $logs=glob($store.'/audit-*.log')?:[];
+            rsort($logs);
+            $report['logs']=$logs?array_reverse(array_slice(file($logs[0],FILE_IGNORE_NEW_LINES),-30)):[];
+            $report['queued']=(int)$db->query('SELECT COUNT(*) FROM retries WHERE attempt<3')->fetchColumn();
+            $copies=glob($store.'/backups/*.sqlite')?:[];
+            $report['health']=[
+                'schema'=>$db->query('PRAGMA user_version')->fetchColumn(),
+                'exhausted'=>$db->query('SELECT COUNT(*) FROM retries WHERE attempt>=3')->fetchColumn(),
+                'copies'=>count($copies),'last'=>$copies?max(array_map('filemtime',$copies)):null
+            ];
+        }
         $count=$report['stats']['total']??(int)query($db,'SELECT COUNT(*) FROM leads'.$where,$values)->fetchColumn();
         $pages=max(1,(int)ceil($count/20));
         $page=max(1,min($pages,(int)field($q,'page')));
@@ -103,7 +133,7 @@ $app->group('/admin',function($group) use($db,$view,$states,$store,$hash,$smtp,$
             default=>($tab==='tasks'?'due ASC,id':'created_at DESC,id DESC')
         };
         $size=$summary?6:20;
-        $items=in_array($tab,['settings','reports','smtp'])?[]:query($db,"SELECT * FROM leads$where ORDER BY $order LIMIT $size OFFSET $offset",$values)->fetchAll();
+        $items=in_array($tab,['settings','reports','smtp','studio','operations'])?[]:query($db,"SELECT * FROM leads$where ORDER BY $order LIMIT $size OFFSET $offset",$values)->fetchAll();
         foreach ($items as &$row){
             $parts=preg_split('/\s+/u',$row['name']);
             $row['initials']=mb_strtoupper(mb_substr($parts[0],0,1).(count($parts)>1?mb_substr(end($parts),0,1):''));
@@ -115,7 +145,7 @@ $app->group('/admin',function($group) use($db,$view,$states,$store,$hash,$smtp,$
             COUNT(CASE WHEN substr(due,1,10)=date('now','+7 hours') AND status NOT IN ('won','lost') THEN 1 END) today
             FROM leads WHERE deleted_at IS NULL",[$now])->fetch();
         $options=[];
-        foreach (['source','campaign'] as $key) $options[$key]=query($db,"SELECT DISTINCT utm_$key FROM leads WHERE utm_$key<>'' UNION SELECT $key FROM pageviews WHERE $key<>'' ORDER BY 1")->fetchAll(PDO::FETCH_COLUMN);
+        foreach (['source','campaign'] as $key) $options[$key]=query($db,"SELECT DISTINCT utm_$key FROM leads WHERE utm_$key<>'' UNION SELECT $key FROM pageviews WHERE $key<>'' UNION SELECT $key FROM costs WHERE $key<>'' ORDER BY 1")->fetchAll(PDO::FETCH_COLUMN);
         $base=array_filter($f,fn($s)=>$s!=='');
         $qs=http_build_query($base);
         $ctx=http_build_query(array_intersect_key($base,array_flip(['from','to','source','campaign'])));
@@ -126,7 +156,8 @@ $app->group('/admin',function($group) use($db,$view,$states,$store,$hash,$smtp,$
 })->add(function($req,$handler) use($auth){
     if ($auth) return $handler->handle($req);
     if ($req->getUri()->getPath()==='/admin') {
-        $_SESSION['smtp_after_login']=field($req->getQueryParams(),'tab')==='smtp';
+        $target=field($req->getQueryParams(),'tab');
+        $_SESSION['redirect_tab']=in_array($target,['studio','reports','operations','smtp','tasks','settings','leads','trash'],true)?$target:'';
         return jump(new Reply(),'/admin/login');
     }
     return result(new Reply(),403,'Cần đăng nhập.');

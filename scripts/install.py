@@ -5,7 +5,7 @@ import io
 from pathlib import Path
 import shutil
 import sys
-from tempfile import TemporaryDirectory
+from tempfile import TemporaryDirectory, mkdtemp
 import time
 from urllib.request import urlopen
 from zipfile import ZipFile, BadZipFile
@@ -78,6 +78,7 @@ def install():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--skills-dir',type=Path,default=Path.home()/'.agents/skills')
     parser.add_argument('--check',action='store_true',help='Check only, no download')
+    parser.add_argument('--update-kit',action='store_true',help='Back up and replace only landing-page-crm')
     args=parser.parse_args()
     target=args.skills_dir.expanduser().resolve()
     def valid(name):
@@ -88,7 +89,14 @@ def install():
     print('Thư mục skill:',target)
     wanted=[n for _,_,_,names in SOURCES for n in names]+[MAIN]
     missing=[n for n in wanted if not valid(n)]
+    current=target/MAIN
     if args.check:
+        if MAIN not in missing:
+            check=current/'assets/vendor.sha256'
+            if not check.is_file() or hashlib.sha256((current/'assets/vendor.zip').read_bytes()).hexdigest()!=check.read_text().strip():
+                raise ValueError('Thư viện PHP bị hỏng. Kiểm tra bản cài.')
+            if not (current/'assets/starter/src/SecondFactor.php').is_file():
+                raise ValueError('Đã có bản cũ. Chạy bộ cài V2 với --update-kit.')
         print('Thiếu: '+', '.join(missing) if missing else 'OK: đủ '+str(len(wanted))+' skill và thư mục mô-đun.')
         return int(bool(missing))
     for name in missing:
@@ -96,6 +104,13 @@ def install():
             raise ValueError('Thư mục thiếu tệp, từ chối ghi đè: '+str(target/name))
     if not (ROOT/'assets/vendor.zip').is_file() or hashlib.sha256((ROOT/'assets/vendor.zip').read_bytes()).hexdigest()!=(ROOT/'assets/vendor.sha256').read_text().strip():
         raise ValueError('Gói thư viện PHP thiếu hoặc hỏng. Hãy giải nén lại toàn bộ.')
+    upgrade=args.update_kit and MAIN not in missing
+    if upgrade:
+        if current.is_symlink() or current.resolve()!=current or current==ROOT or current in ROOT.parents:
+            raise ValueError('Hãy chạy từ bản giải nén riêng và kiểm tra thư mục đích.')
+        missing.append(MAIN)
+    elif MAIN not in missing and not (current/'assets/starter/src/SecondFactor.php').is_file():
+        print('Đang giữ bản cũ. Để nâng cấp, chạy lại bản giải nén mới với --update-kit.')
     target.mkdir(parents=True,exist_ok=True)
     with TemporaryDirectory(prefix='.lp-',dir=target) as temp:
         tmp=Path(temp)
@@ -115,6 +130,16 @@ def install():
                 shutil.copytree(ROOT/folder,dest/folder,ignore=shutil.ignore_patterns('__pycache__','*.pyc'))
             shutil.copy2(ROOT/'SKILL.md',dest)
         for name in missing:
+            if name==MAIN and upgrade:
+                backup=Path(mkdtemp(prefix='lpcrm-backup-',dir=target.parent))/MAIN
+                current.rename(backup)
+                print('Bản cũ tại',backup)
+                try:
+                    (stage_dir/MAIN).rename(current)
+                except OSError:
+                    backup.rename(current)
+                    raise
+                continue
             if (target/name).exists():
                 raise ValueError('Thư mục vừa được tạo bởi tiến trình khác: '+name)
             (stage_dir/name).rename(target/name)

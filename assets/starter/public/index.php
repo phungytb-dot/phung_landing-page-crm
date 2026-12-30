@@ -30,14 +30,23 @@ $store=$root.'/storage';
 $db=database("$store/database.sqlite");
 $hash=trim((string)@file_get_contents("$store/admin.hash"));
 require_once $root.'/src/identity.php';
+$factor=new \Phung\SecondFactor($store);
 $account=adminEmail(@file_get_contents("$store/admin.email"));
-$auth=$account!=='' && $hash!=='' && hash_equals(loginFingerprint($account,$hash),$_SESSION['auth']??'') && time()-($_SESSION['last']??0)<1800;
+$auth=$account!=='' && $hash!=='' && hash_equals(loginFingerprint($account,$hash,$factor->generation()),$_SESSION['auth']??'') && time()-($_SESSION['last']??0)<1800;
 if ($auth) $_SESSION['last']=time();
 $states=['new'=>'Mới','contact'=>'Đang tư vấn','later'=>'Hẹn gọi lại','won'=>'Đã chốt','lost'=>'Từ chối'];
 $twig=new Environment(new FilesystemLoader($root.'/resources'),['autoescape'=>'html']);
-$twig->addGlobal('site',json_decode(file_get_contents($root.'/config/site.json'),true,512,JSON_THROW_ON_ERROR));
+$log=new \Monolog\Logger('activity');
+$log->pushHandler(new \Monolog\Handler\RotatingFileHandler($store.'/audit.log',30));
+$container=new \DI\Container([
+    PDO::class=>$db, Environment::class=>$twig, \Psr\Log\LoggerInterface::class=>$log,
+]);
+$content=$container->get(\Phung\Content::class);
+$funnel=$container->get(\Phung\Funnel::class);
+$twig->addGlobal('site',$content->published());
 $twig->addGlobal('csrf',$_SESSION['csrf']);
 $twig->addGlobal('states',$states);
+$twig->addGlobal('hasOtp',$factor->enabled());
 if ($auth) $twig->addGlobal('admin_email',$account);
 $view=function(Response $r,string $name,array $data=[]) use($twig) {
     $r->getBody()->write($twig->render($name.'.twig',$data));
@@ -50,16 +59,14 @@ function result(Response $r,int $code,string $message): Response {
 }
 require $root.'/src/SmtpService.php';
 $smtp=new SmtpService($db,$twig,$store);
+AppFactory::setContainer($container);
 $app=AppFactory::create();
 $routeParser=$app->getRouteCollector()->getRouteParser();
 $twig->addFunction(new \Twig\TwigFunction('url_for',fn(string $name)=>$routeParser->urlFor($name)));
-$app->get('/',function($req,$r) use($view,$db){
-    $q=$req->getQueryParams();
-    query($db,"INSERT INTO pageviews(day,source,campaign) VALUES(date('now','+7 hours'),?,?)
-        ON CONFLICT(day,source,campaign) DO UPDATE SET hits=hits+1",
-        [mb_substr(field($q,'utm_source'),0,150),mb_substr(field($q,'utm_campaign'),0,150)]);
-    return $view($r,'landing');
-});
+$app->get('/',[\Phung\Website::class,'home'])->setName('home');
+$app->get('/robots.txt',[\Phung\Website::class,'robots']);
+$app->get('/sitemap.xml',[\Phung\Website::class,'sitemap']);
+$app->post('/api/event',[\Phung\Website::class,'event']);
 require $root.'/src/leads.php';
 require $root.'/src/admin.php';
 $app->add(function($req,$handler) {
@@ -67,6 +74,7 @@ $app->add(function($req,$handler) {
         return result(new Reply(),403,'Phiên đã hết hạn. Vui lòng tải lại trang.');
     return $handler->handle($req);
 });
+$app->add($container->get(\Phung\Audit::class));
 $app->addRoutingMiddleware();
 $app->addErrorMiddleware(false,true,true);
 $app->run();

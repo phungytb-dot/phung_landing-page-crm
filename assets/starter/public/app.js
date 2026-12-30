@@ -23,3 +23,13 @@ document.addEventListener('alpine:init', () => {
     }
   }))
 })
+
+const leadForm = document.querySelector('#dang-ky')
+if(leadForm?.elements.page_id?.value){
+  const record = event => {
+    const payload = new URLSearchParams({event, page_id: leadForm.elements.page_id.value, _csrf: leadForm.elements._csrf.value})
+    fetch('/api/event',{method:'POST',body:payload,keepalive:true}).catch(()=>{})
+  }
+  leadForm.addEventListener('input',()=>record('start'),{once:true})
+  for(const link of document.querySelectorAll('a[href="#dang-ky"]')) link.addEventListener('click',()=>record('click'),{once:true})
+}

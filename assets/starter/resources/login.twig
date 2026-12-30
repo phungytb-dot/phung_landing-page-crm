@@ -12,6 +12,7 @@
 <label>Email quản trị<input type="email" name="email" maxlength="254" value="{{submitted|default('')}}" required autocomplete="username" inputmode="email" autocapitalize="none" spellcheck="false"></label>
 {% if setupEmail %}<label>Xác nhận email<input type="email" name="confirm_email" maxlength="254" required autocomplete="off" spellcheck="false"></label>{% endif %}
 <label>Mật khẩu<input type="password" name="password" required autocomplete="current-password"></label>
+{% if hasOtp and not setupEmail %}<label>Mã xác thực<input name="otp" type="text" inputmode="numeric" maxlength="6" pattern="[0-9]{6}" autocomplete="one-time-code" required></label>{% endif %}
 <button class="btn primary">{{setupEmail?'Lưu email quản trị':'Đăng nhập'}} {{ui.icon('arrow-right')}}</button>
 <a class="link text-center" href="/">Quay về trang chủ</a>
 </form>

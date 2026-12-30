@@ -34,6 +34,14 @@ function database(string $path): PDO {
     CREATE TABLE IF NOT EXISTS smtp_events (
         id INTEGER PRIMARY KEY, lead_id INTEGER, success INTEGER NOT NULL, created_at TEXT DEFAULT CURRENT_TIMESTAMP
     )");
+    if ((int)$db->query('PRAGMA user_version')->fetchColumn()<3) {
+        $db->exec("BEGIN IMMEDIATE;
+        CREATE TABLE IF NOT EXISTS editions(id INTEGER PRIMARY KEY AUTOINCREMENT, body TEXT NOT NULL,published INTEGER NOT NULL,created_at TEXT DEFAULT CURRENT_TIMESTAMP);
+        CREATE TABLE IF NOT EXISTS funnel(day TEXT,source TEXT,campaign TEXT,sessions INTEGER DEFAULT 0,clicks INTEGER DEFAULT 0,starts INTEGER DEFAULT 0,sent INTEGER DEFAULT 0,PRIMARY KEY(day,source,campaign));
+        CREATE TABLE IF NOT EXISTS costs(day TEXT,source TEXT,campaign TEXT,amount INTEGER NOT NULL,PRIMARY KEY(day,source,campaign));
+        CREATE TABLE IF NOT EXISTS retries(lead_id INTEGER PRIMARY KEY,attempt INTEGER DEFAULT 0,next_at TEXT DEFAULT CURRENT_TIMESTAMP);
+        PRAGMA user_version=3; COMMIT;");
+    }
     return $db;
 }
 function query(PDO $db, string $sql, array $params=[]): PDOStatement {

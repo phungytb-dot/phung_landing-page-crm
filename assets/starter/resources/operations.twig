@@ -1,0 +1,19 @@
+{% import 'ui.twig' as ui %}
+<section class="box pbox">
+<h2>Vận hành hệ thống</h2>
+<div class="details-grid">
+<div><small>SQLite</small><strong>v{{health.schema}}</strong></div>
+<div><small>SMTP chờ gửi lại</small><strong>{{queued}}</strong></div>
+<div><small>Đã hết lần thử</small><strong>{{health.exhausted}}</strong></div>
+<div><small>Bản sao SQLite</small><strong>{{health.copies}}</strong></div>
+</div>
+<p class="explain muted">Bản sao gần nhất · {{health.last?health.last|date('d/m/Y H:i','Asia/Ho_Chi_Minh'):'Chưa tạo'}}. Sao lưu riêng ảnh, cấu hình và khóa SMTP ở nơi an toàn.</p>
+</section>
+<section class="box pbox grid gap-3">
+<h2>Tác vụ trên máy chủ</h2>
+<p class="muted">Chạy trong thư mục dự án bằng tài khoản vận hành. Lệnh sao lưu tạo file mới trong storage/backups và kiểm tra tính toàn vẹn. Lệnh gửi lại có thể gửi thư thật.</p>
+<code>php bin/maintenance.php backup</code><code>php bin/maintenance.php retry-mail</code>
+</section>
+<section class="box pbox"><h2>Hoạt động quản trị</h2><p class="muted mt-2">Tối đa 30 thao tác trong ngày có hoạt động gần nhất. Nhật ký chỉ ghi đường dẫn, mã kết quả và mã bản ghi.</p>
+{% for log in logs %}<p class="text-xs border-t border-slate-100 py-3 mt-1">{{log}}</p>{% else %}<p class="mt-3">Chưa có thao tác nào.</p>{% endfor %}
+</section>

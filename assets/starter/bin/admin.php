@@ -6,6 +6,12 @@ umask(0077);
 $store = dirname(__DIR__).'/storage';
 if (!is_dir($store) && !mkdir($store,0700)) exit(1);
 $existing=is_file("$store/admin.hash");
+if (($argv[1]??'')==='--reset-2fa' && PHP_SAPI==='cli' && $existing) {
+    require_once dirname(__DIR__).'/vendor/autoload.php';
+    (new \Phung\SecondFactor($store))->reset();
+    echo "Two-factor authentication reset. Re-enroll from Settings.\n";
+    exit;
+}
 $reset=false;
 $emailArg=null;
 foreach (array_slice($argv,1) as $arg) {

@@ -1,0 +1,70 @@
+{% import 'ui.twig' as ui %}
+<form id="studio" class="studio" data-source="{{draft|json_encode}}" data-presets="{{presets|json_encode}}" action="{{url_for('studio.save')}}" method="post" data-save>
+{{ui.csrf(csrf)}}<input type="hidden" name="revision" value="{{revision}}">
+<div class="box pbox studio-edit">
+<div class="line"><h2>Trình chỉnh sửa</h2>{{ui.state(hasDraft?'later':'won',hasDraft?'Có bản nháp':'Đang hiển thị')}}</div>
+<div class="studio-tabs" role="group" aria-label="Chọn phần chỉnh sửa">
+{% for key,title in {'copy':'Nội dung','design':'Giao diện','blocks':'Các mục','seo':'SEO','contact':'Liên hệ'} %}<button type="button" data-pane="{{key}}">{{title}}</button>{% endfor %}
+</div>
+<div data-panel="copy">
+<div class="template-bar"><label>Mẫu theo ngành<select id="preset"><option value="">Chọn mẫu nội dung</option>{% for preset in presets %}<option value="{{loop.index0}}">{{preset.name}}</option>{% endfor %}</select></label><button type="button" class="btn" id="use-preset">Dùng mẫu</button></div>
+{% for key,label in {'brand':'Thương hiệu','intro':'Dòng giới thiệu','headline':'Tiêu đề chính','highlight':'Phần nhấn mạnh'} %}
+<label>{{label}}<input name="{{key}}" value="{{draft[key]}}" maxlength="{{key=='brand'?60:(key=='intro'?80:100)}}"></label>{% endfor %}
+<label>Mô tả<textarea name="description" rows="3" maxlength="600">{{draft.description}}</textarea></label>
+<div class="mail-pair"><label>Tiêu đề biểu mẫu<input name="form_title" value="{{draft.form_title}}" maxlength="100"></label>
+<label>Nút đăng ký<input name="cta" value="{{draft.cta}}" maxlength="55"></label></div>
+<label>Đồng ý liên hệ<textarea name="purpose" maxlength="500">{{draft.purpose}}</textarea></label>
+</div>
+<div data-panel="design" hidden>
+<div class="mail-pair"><label>Bố cục<select name="layout">{% for k,v in {'split':'Biểu mẫu bên phải','reverse':'Biểu mẫu bên trái','center':'Xếp dọc, căn giữa'} %}<option value="{{k}}" {{draft.layout==k?'selected'}}>{{v}}</option>{% endfor %}</select></label>
+<label>Kiểu chữ<select name="font"><option value="editorial">Kết hợp serif</option><option value="modern" {{draft.font=='modern'?'selected'}}>Hiện đại</option></select></label></div>
+<div class="grid grid-cols-2 gap-4"><label>Nền tối<input type="color" name="color" value="{{draft.color}}"></label><label>Màu nhấn<input type="color" name="accent" value="{{draft.accent}}"></label></div>
+{% for k,label in {'image':'Ảnh chính và ảnh chia sẻ','logo':'Logo','icon':'Favicon'} %}
+<div><label>{{label}}<input name="{{k}}" value="{{draft[k]}}" placeholder="https://..."></label><input type="file" aria-label="Tải {{label}}" accept="image/jpeg,image/png,image/webp" data-upload="{{k}}"></div>
+{% endfor %}
+<small>JPEG, PNG hoặc WebP, tối đa 4 MB. Ảnh tải lên được lưu công khai và chuyển sang WebP. Chỉ dùng ảnh bạn có quyền công bố.</small>
+<label>Liên kết video<input name="video" value="{{draft.video}}" placeholder="https://..."></label>
+</div>
+<div data-panel="blocks" hidden>
+<p class="muted">Bật từng mục và dùng mũi tên để chọn thứ tự hiển thị.</p>
+<input name="visible" type="hidden" value="{{draft.visible}}">
+<div id="block-order"></div>
+<label>Tiêu đề phần lợi ích<input name="section" value="{{draft.section}}" maxlength="120"></label>
+{% for k,label in {'benefits':'Lợi ích','faq':'Câu hỏi thường gặp'} %}
+<div><div class="line"><strong>{{label}}</strong><button type="button" class="btn" data-add="{{k}}">+ Thêm mục</button></div><div id="{{k}}-list"></div></div>
+{% endfor %}
+<label>Giá hoặc tiêu đề ưu đãi<input name="price" value="{{draft.price}}" maxlength="70"></label>
+<label>Nội dung ưu đãi<textarea name="offer" maxlength="500">{{draft.offer}}</textarea></label>
+</div>
+<div data-panel="seo" hidden>
+<label>Tên miền công khai<input name="domain" placeholder="https://example.com" value="{{draft.domain}}"></label>
+<small>Để trống khi đang thử nghiệm. Khi điền tên miền HTTPS và xuất bản, trang sẽ cho phép lập chỉ mục.</small>
+<label>Tiêu đề tìm kiếm<input name="title" maxlength="110" value="{{draft.title}}"></label>
+<label>Mô tả tìm kiếm<textarea name="meta" maxlength="320" rows="4">{{draft.meta}}</textarea></label>
+<div class="seo-snippet"><small id="seo-domain"></small><strong id="seo-title"></strong><p id="seo-text"></p></div><p id="seo-check" class="muted"></p>
+<div class="flex gap-5"><a href="/robots.txt" class="link" target="_blank">robots.txt ↗</a><a class="link" href="/sitemap.xml" target="_blank">sitemap.xml ↗</a></div>
+</div>
+<div data-panel="contact" hidden>
+<label>Hotline<input name="phone" value="{{draft.phone}}" type="tel"></label>
+<label>Số Zalo<input name="zalo" value="{{draft.zalo}}" type="tel"></label>
+<label>Facebook<input name="facebook" value="{{draft.facebook}}" placeholder="https://..."></label>
+<label>Chính sách bảo mật<textarea rows="8" name="privacy" maxlength="1500">{{draft.privacy}}</textarea></label>
+</div>
+<div class="studio-actions"><p role="alert" class="danger"></p><div class="tools">
+<button class="btn" name="action" value="draft">Lưu nháp</button>
+<button class="btn primary" name="action" value="publish">Xuất bản {{ui.icon('arrow-up-right')}}</button></div></div>
+</div>
+<div class="grid gap-4 content-start min-w-0">
+<div class="box pbox">
+<div class="line"><h2>Xem nhanh</h2><a class="link" href="{{url_for('studio.preview')}}" target="_blank" rel="noopener">Xem bản đã lưu ↗</a></div>
+<div class="mock"><div class="mock-brand"></div><div class="mock-inner"><div><small></small><h3></h3><em></em><p></p></div><div class="mock-form"><b></b><i></i><i></i><span></span></div></div></div>
+<p class="muted" id="draft-state" aria-live="polite">Lưu nháp để xem đầy đủ trước khi xuất bản.</p>
+</div>
+<section class="box pbox"><h2>Lịch sử xuất bản</h2>
+{% for item in history %}<div class="mail-log line"><span>#{{item.id}} · {{item.created_at|date('d/m/Y H:i','Asia/Ho_Chi_Minh')}}</span>
+<button type="submit" name="action" value="restore" class="link" data-revision="{{item.id}}">Tạo nháp</button></div>
+{% else %}<p class="muted mt-3">Trang đang dùng cấu hình ban đầu. Phiên bản sẽ xuất hiện sau lần lưu đầu tiên.</p>{% endfor %}
+</section>
+</div>
+</form>
+<script defer src="/studio.js"></script>

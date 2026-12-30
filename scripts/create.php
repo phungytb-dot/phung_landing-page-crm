@@ -8,6 +8,8 @@ $assets=dirname(__DIR__).'/assets';
 $zip=$assets.'/vendor.zip';
 if (!hash_equals(trim(file_get_contents($assets.'/vendor.sha256')),hash_file('sha256',$zip))) stop('The bundled vendor archive is damaged. Extract the original skill again.');
 if (!class_exists('ZipArchive')) stop('Enable extension=zip in the CLI php.ini or follow references/workflow.md for Composer.');
+if (!function_exists('imagewebp')) echo "Optional: enable GD with WebP for image uploads. HTTPS images still work.\n";
+if (!extension_loaded('openssl')) echo "Optional: enable OpenSSL for SMTP.\n";
 if (($argv[1]??'')==='--check') {echo "OK PHP ".PHP_VERSION." / SQLite / mbstring / session / ZIP\n"; exit;}
 if (!in_array($argc,[2,3],true) || trim($argv[1])==='' || ($argc===3 && !str_starts_with($argv[2],'--email=')))
     stop('Usage: php create.php NEW_DIRECTORY [--email=address]');

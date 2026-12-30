@@ -65,8 +65,10 @@ final class SmtpService
             if ($body===false) throw new RuntimeException('Cannot protect SMTP secret');
             $sealed=base64_encode($iv.$tag.$body);
         }
+
         query($this->db,'INSERT OR REPLACE INTO smtp_settings(id,host,port,mode,username,sender,sender_name,recipient,sealed,enabled)
             VALUES(1,?,?,?,?,?,?,?,?,?)',[...array_values($data),$sealed,(int)(field($p,'enabled')==='1')]);
+        if ($old && $old['recipient']!==$data['recipient']) $this->db->exec('DELETE FROM retries');
     }
 
     public function send(?int $leadId=null): bool {
@@ -101,6 +103,9 @@ final class SmtpService
         }
         try {
             query($this->db,'INSERT INTO smtp_events(lead_id,success) VALUES(?,?)',[$leadId,(int)$ok]);
+            if (!$ok && $leadId!==null) {
+                query($this->db,"INSERT OR IGNORE INTO retries(lead_id,next_at) VALUES(?,datetime('now','+5 minutes'))",[$leadId]);
+            }
             $this->db->exec('DELETE FROM smtp_events WHERE id <= (SELECT MAX(id)-100 FROM smtp_events)');
         } catch (Throwable) { /* Delivery must not change the form result. */ }
         return $ok;

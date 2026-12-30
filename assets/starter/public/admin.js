@@ -18,14 +18,17 @@ document.querySelectorAll('[data-trash]').forEach(form=>form.addEventListener('s
 }));
 document.querySelectorAll('[data-save]').forEach(form=>form.addEventListener('submit',async e=>{
   e.preventDefault();
-  const btn=form.querySelector('button');
+  const btn=e.submitter || form.querySelector('button[type=submit],button:not([type])');
   const alert=form.querySelector('[role=alert]');
   btn.disabled=true;
   try {
-    const response=await fetch(form.action,{method:'POST',headers:{'X-Requested-With':'fetch'},body:new FormData(form)});
+    const data=new FormData(form)
+    if(btn.name) data.set(btn.name,btn.value)
+    if(btn.dataset.revision) data.set('version',btn.dataset.revision)
+    const response=await fetch(form.getAttribute('action'),{method:'POST',headers:{'X-Requested-With':'fetch'},body:data});
     if(response.redirected) { location.assign(response.url); return; }
     const body=await response.json();
-    if (response.ok && body.ok) { location.assign(body.message); return; }
+    if (response.ok && body.ok) { form.dispatchEvent(new Event('saved'));location.assign(body.message); return; }
     alert.textContent=body.message;
   } catch { alert.textContent='Chưa xác nhận được thay đổi. Kiểm tra lại kết nối.'; }
   finally {btn.disabled=false;}

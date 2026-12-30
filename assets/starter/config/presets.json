@@ -1,0 +1,362 @@
+[
+  {
+    "name": "Khóa học",
+    "intro": "Lớp thực hành",
+    "headline": "Học bằng cách",
+    "highlight": "tự làm dự án.",
+    "description": "Chọn mục tiêu, thực hành từng bước và hoàn thiện một sản phẩm để đưa vào hồ sơ cá nhân.",
+    "cta": "Nhận lộ trình",
+    "form_title": "Nhận lộ trình",
+    "title": "Học bằng cách tự làm dự án.",
+    "color": "#143831",
+    "accent": "#d4fc7c",
+    "layout": "split",
+    "font": "editorial",
+    "meta": "Chọn mục tiêu, thực hành từng bước và hoàn thiện một sản phẩm để đưa vào hồ sơ cá nhân.",
+    "section": "Nội dung dành cho bạn",
+    "benefits": [
+      [
+        "Lộ trình theo mục tiêu",
+        "Chọn kỹ năng bạn muốn có sau khóa học."
+      ],
+      [
+        "Bài tập thực tế",
+        "Áp dụng kiến thức vào tình huống cụ thể."
+      ],
+      [
+        "Sản phẩm cuối khóa",
+        "Chia sẻ thành phẩm để nhận góp ý."
+      ]
+    ],
+    "faq": [
+      [
+        "Sau khi gửi biểu mẫu, tôi cần làm gì?",
+        "Hãy kiểm tra thông tin liên hệ và để lại yêu cầu cụ thể để chúng tôi có thể phản hồi."
+      ]
+    ]
+  },
+  {
+    "name": "Bất động sản",
+    "intro": "Tư vấn không gian sống",
+    "headline": "Tìm nhà cho",
+    "highlight": "nhịp sống của bạn.",
+    "description": "Chia sẻ khu vực, diện tích và ngân sách để nhận danh sách căn phù hợp trước khi đặt lịch đi xem.",
+    "cta": "Đặt lịch xem nhà",
+    "form_title": "Đặt lịch xem nhà",
+    "title": "Tìm nhà cho nhịp sống của bạn.",
+    "color": "#212f46",
+    "accent": "#ffdeab",
+    "layout": "reverse",
+    "font": "modern",
+    "meta": "Chia sẻ khu vực, diện tích và ngân sách để nhận danh sách căn phù hợp trước khi đặt lịch đi xem.",
+    "section": "Nội dung dành cho bạn",
+    "benefits": [
+      [
+        "Khoanh vùng vị trí",
+        "Chọn khu vực thuận tiện cho công việc và gia đình."
+      ],
+      [
+        "So sánh mặt bằng",
+        "Đối chiếu diện tích và cách bố trí các phòng."
+      ],
+      [
+        "Sắp xếp lịch xem",
+        "Đề xuất thời điểm bạn có thể tới xem."
+      ]
+    ],
+    "faq": [
+      [
+        "Sau khi gửi biểu mẫu, tôi cần làm gì?",
+        "Hãy kiểm tra thông tin liên hệ và để lại yêu cầu cụ thể để chúng tôi có thể phản hồi."
+      ]
+    ]
+  },
+  {
+    "name": "Spa",
+    "intro": "Chăm sóc cá nhân",
+    "headline": "Một khoảng lặng",
+    "highlight": "cho riêng bạn.",
+    "description": "Chọn khung giờ và chia sẻ nhu cầu để được tư vấn dịch vụ chăm sóc phù hợp.",
+    "cta": "Đặt lịch tư vấn",
+    "form_title": "Đặt lịch tư vấn",
+    "title": "Một khoảng lặng cho riêng bạn.",
+    "color": "#4e2a46",
+    "accent": "#ffd3dc",
+    "layout": "center",
+    "font": "editorial",
+    "meta": "Chọn khung giờ và chia sẻ nhu cầu để được tư vấn dịch vụ chăm sóc phù hợp.",
+    "section": "Nội dung dành cho bạn",
+    "benefits": [
+      [
+        "Chọn dịch vụ",
+        "Chia sẻ trải nghiệm bạn đang tìm kiếm."
+      ],
+      [
+        "Tìm khung giờ",
+        "Cho biết thời gian phù hợp trong tuần."
+      ],
+      [
+        "Xác nhận lịch hẹn",
+        "Kiểm tra lại dịch vụ và thời gian trước khi đến."
+      ]
+    ],
+    "faq": [
+      [
+        "Sau khi gửi biểu mẫu, tôi cần làm gì?",
+        "Hãy kiểm tra thông tin liên hệ và để lại yêu cầu cụ thể để chúng tôi có thể phản hồi."
+      ]
+    ]
+  },
+  {
+    "name": "Phòng khám",
+    "intro": "Tiếp nhận lịch hẹn",
+    "headline": "Đặt lịch khám",
+    "highlight": "theo giờ thuận tiện.",
+    "description": "Để lại thông tin liên hệ để được hỗ trợ chọn chuyên khoa và lịch khám. Không gửi hồ sơ sức khỏe qua biểu mẫu này.",
+    "cta": "Yêu cầu đặt lịch",
+    "form_title": "Yêu cầu đặt lịch",
+    "title": "Đặt lịch khám theo giờ thuận tiện.",
+    "color": "#063c56",
+    "accent": "#92f4ea",
+    "layout": "split",
+    "font": "modern",
+    "meta": "Để lại thông tin liên hệ để được hỗ trợ chọn chuyên khoa và lịch khám. Không gửi hồ sơ sức khỏe qua biểu mẫu này.",
+    "section": "Nội dung dành cho bạn",
+    "benefits": [
+      [
+        "Chọn chuyên khoa",
+        "Chọn nơi tiếp nhận phù hợp với nhu cầu của bạn."
+      ],
+      [
+        "Xem thời gian trống",
+        "Đề xuất thời điểm bạn có thể đến."
+      ],
+      [
+        "Chuẩn bị cho buổi khám",
+        "Hỏi trước về giấy tờ cần mang theo."
+      ]
+    ],
+    "faq": [
+      [
+        "Sau khi gửi biểu mẫu, tôi cần làm gì?",
+        "Hãy kiểm tra thông tin liên hệ và để lại yêu cầu cụ thể để chúng tôi có thể phản hồi."
+      ]
+    ]
+  },
+  {
+    "name": "Phần mềm",
+    "intro": "Demo sản phẩm",
+    "headline": "Đưa công việc",
+    "highlight": "về một nơi.",
+    "description": "Đăng ký buổi giới thiệu để xem cách tổ chức đầu việc, phân công và theo dõi tiến độ cho đội nhóm.",
+    "cta": "Đặt lịch demo",
+    "form_title": "Đặt lịch demo",
+    "title": "Đưa công việc về một nơi.",
+    "color": "#191f56",
+    "accent": "#cbc8ff",
+    "layout": "reverse",
+    "font": "editorial",
+    "meta": "Đăng ký buổi giới thiệu để xem cách tổ chức đầu việc, phân công và theo dõi tiến độ cho đội nhóm.",
+    "section": "Nội dung dành cho bạn",
+    "benefits": [
+      [
+        "Tổ chức đầu việc",
+        "Gom công việc theo từng dự án."
+      ],
+      [
+        "Phân công rõ ràng",
+        "Theo dõi người phụ trách và ngày hoàn thành."
+      ],
+      [
+        "Xem tiến độ",
+        "Nhận diện công việc cần ưu tiên."
+      ]
+    ],
+    "faq": [
+      [
+        "Sau khi gửi biểu mẫu, tôi cần làm gì?",
+        "Hãy kiểm tra thông tin liên hệ và để lại yêu cầu cụ thể để chúng tôi có thể phản hồi."
+      ]
+    ]
+  },
+  {
+    "name": "Sản phẩm",
+    "intro": "Tư vấn mua hàng",
+    "headline": "Chọn đúng mẫu",
+    "highlight": "ngay từ đầu.",
+    "description": "Nêu nhu cầu sử dụng và khoảng ngân sách để nhận gợi ý sản phẩm cùng thông tin giao hàng.",
+    "cta": "Nhận tư vấn",
+    "form_title": "Nhận tư vấn",
+    "title": "Chọn đúng mẫu ngay từ đầu.",
+    "color": "#38291f",
+    "accent": "#ffcb71",
+    "layout": "center",
+    "font": "modern",
+    "meta": "Nêu nhu cầu sử dụng và khoảng ngân sách để nhận gợi ý sản phẩm cùng thông tin giao hàng.",
+    "section": "Nội dung dành cho bạn",
+    "benefits": [
+      [
+        "So sánh mẫu",
+        "Xem khác biệt về tính năng và kích thước."
+      ],
+      [
+        "Tham khảo giá",
+        "Cân đối nhu cầu với ngân sách."
+      ],
+      [
+        "Kiểm tra giao hàng",
+        "Hỏi về thời gian giao hàng dự kiến."
+      ]
+    ],
+    "faq": [
+      [
+        "Sau khi gửi biểu mẫu, tôi cần làm gì?",
+        "Hãy kiểm tra thông tin liên hệ và để lại yêu cầu cụ thể để chúng tôi có thể phản hồi."
+      ]
+    ]
+  },
+  {
+    "name": "Chuyên gia",
+    "intro": "Tư vấn cá nhân",
+    "headline": "Một buổi trò chuyện",
+    "highlight": "đúng trọng tâm.",
+    "description": "Bắt đầu bằng một câu hỏi cụ thể. Cùng xem xét các phương án và xác định bước tiếp theo.",
+    "cta": "Đặt lịch trao đổi",
+    "form_title": "Đặt lịch trao đổi",
+    "title": "Một buổi trò chuyện đúng trọng tâm.",
+    "color": "#263244",
+    "accent": "#e9f6b2",
+    "layout": "split",
+    "font": "editorial",
+    "meta": "Bắt đầu bằng một câu hỏi cụ thể. Cùng xem xét các phương án và xác định bước tiếp theo.",
+    "section": "Nội dung dành cho bạn",
+    "benefits": [
+      [
+        "Làm rõ mục tiêu",
+        "Chọn vấn đề quan trọng nhất để bắt đầu."
+      ],
+      [
+        "Phân tích phương án",
+        "So sánh ưu điểm và giới hạn của từng lựa chọn."
+      ],
+      [
+        "Chọn bước tiếp theo",
+        "Xác định hành động có thể thực hiện ngay."
+      ]
+    ],
+    "faq": [
+      [
+        "Sau khi gửi biểu mẫu, tôi cần làm gì?",
+        "Hãy kiểm tra thông tin liên hệ và để lại yêu cầu cụ thể để chúng tôi có thể phản hồi."
+      ]
+    ]
+  },
+  {
+    "name": "Sự kiện",
+    "intro": "Buổi gặp gỡ cộng đồng",
+    "headline": "Gặp những người",
+    "highlight": "cùng mối quan tâm.",
+    "description": "Đăng ký nhận chương trình, thông tin địa điểm và hướng dẫn tham dự sự kiện sắp tới.",
+    "cta": "Nhận chương trình",
+    "form_title": "Nhận chương trình",
+    "title": "Gặp những người cùng mối quan tâm.",
+    "color": "#381953",
+    "accent": "#ffc789",
+    "layout": "reverse",
+    "font": "modern",
+    "meta": "Đăng ký nhận chương trình, thông tin địa điểm và hướng dẫn tham dự sự kiện sắp tới.",
+    "section": "Nội dung dành cho bạn",
+    "benefits": [
+      [
+        "Chủ đề thảo luận",
+        "Tìm nội dung phù hợp với mối quan tâm của bạn."
+      ],
+      [
+        "Lịch trình sự kiện",
+        "Chọn phiên bạn muốn tham dự."
+      ],
+      [
+        "Hướng dẫn tham dự",
+        "Xem địa điểm và cách đăng ký."
+      ]
+    ],
+    "faq": [
+      [
+        "Sau khi gửi biểu mẫu, tôi cần làm gì?",
+        "Hãy kiểm tra thông tin liên hệ và để lại yêu cầu cụ thể để chúng tôi có thể phản hồi."
+      ]
+    ]
+  },
+  {
+    "name": "Dịch vụ",
+    "intro": "Thiết kế thương hiệu",
+    "headline": "Từ ý tưởng đến",
+    "highlight": "diện mạo mới.",
+    "description": "Chia sẻ dự án để cùng xác định phạm vi thiết kế, thời gian thực hiện và ngân sách dự kiến.",
+    "cta": "Gửi yêu cầu",
+    "form_title": "Gửi yêu cầu",
+    "title": "Từ ý tưởng đến diện mạo mới.",
+    "color": "#112b42",
+    "accent": "#ace2ff",
+    "layout": "center",
+    "font": "editorial",
+    "meta": "Chia sẻ dự án để cùng xác định phạm vi thiết kế, thời gian thực hiện và ngân sách dự kiến.",
+    "section": "Nội dung dành cho bạn",
+    "benefits": [
+      [
+        "Định hướng hình ảnh",
+        "Thống nhất phong cách và đối tượng khách hàng."
+      ],
+      [
+        "Phạm vi thiết kế",
+        "Liệt kê những ấn phẩm cần thiết."
+      ],
+      [
+        "Kế hoạch triển khai",
+        "Chọn mốc bàn giao và cách phản hồi."
+      ]
+    ],
+    "faq": [
+      [
+        "Sau khi gửi biểu mẫu, tôi cần làm gì?",
+        "Hãy kiểm tra thông tin liên hệ và để lại yêu cầu cụ thể để chúng tôi có thể phản hồi."
+      ]
+    ]
+  },
+  {
+    "name": "Ebook",
+    "intro": "Tài liệu thực hành",
+    "headline": "Đọc ít hơn,",
+    "highlight": "thực hành nhiều hơn.",
+    "description": "Để lại thông tin liên hệ để được hướng dẫn nhận tài liệu và các bài tập thực hành kèm theo.",
+    "cta": "Đăng ký nhận sách",
+    "form_title": "Đăng ký nhận sách",
+    "title": "Đọc ít hơn, thực hành nhiều hơn.",
+    "color": "#522627",
+    "accent": "#ffe3a6",
+    "layout": "split",
+    "font": "modern",
+    "meta": "Để lại thông tin liên hệ để được hướng dẫn nhận tài liệu và các bài tập thực hành kèm theo.",
+    "section": "Nội dung dành cho bạn",
+    "benefits": [
+      [
+        "Mục lục chi tiết",
+        "Xem các chương chính trước khi đọc."
+      ],
+      [
+        "Ví dụ minh họa",
+        "Liên hệ kiến thức với tình huống cụ thể."
+      ],
+      [
+        "Bài tập thực hành",
+        "Chọn bài tập phù hợp với mục tiêu của bạn."
+      ]
+    ],
+    "faq": [
+      [
+        "Sau khi gửi biểu mẫu, tôi cần làm gì?",
+        "Hãy kiểm tra thông tin liên hệ và để lại yêu cầu cụ thể để chúng tôi có thể phản hồi."
+      ]
+    ]
+  }
+]

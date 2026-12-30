@@ -39,6 +39,12 @@ Giữ giao diện admin tiếng Việt trực quan trong assets/starter. Dùng l
 
 Giữ trang Email SMTP ở /admin?tab=smtp, dùng nhóm route Slim được bảo vệ bằng xác thực và CSRF, Twig, PHPMailer và TLS. Mặc định tắt thông báo. Không tự gửi email ra ngoài, không hỏi mật khẩu trong trò chuyện. Chủ tài khoản nhập trực tiếp ở admin. Lưu đăng ký trước khi gửi và không gửi lại cho bản ghi trùng. Xem assets/starter/HUONG-DAN.md để cấu hình. Khi thay logic email, chạy python tests/smtp.py trên môi trường có cryptography >= 41, không dùng hộp thư thật.
 
+## Biên tập và vận hành
+
+- Với dự án đã xuất bản, dùng Trang đích (/admin?tab=studio) để chỉnh nháp. Không dùng config/site.json để ghi đè nội dung đã lưu. Có 10 mẫu nội dung, ba bố cục, sắp xếp khối, nhận diện và SEO. Xác nhận mục đích thu dữ liệu. Chỉ xuất bản khi được yêu cầu, chỉ đặt tên miền khi đã biết địa chỉ HTTPS chính thức.
+- Kiểm tra GD có WebP khi tải ảnh, OpenSSL khi cấu hình SMTP. Bảo vệ storage/security.sqlite, khóa SMTP và ảnh của dự án. Không đọc hoặc chụp khóa TOTP. Tùy chọn xác thực hai bước nằm trong Cài đặt. Báo cáo có chi phí nhập tay và ROAS ước tính. Không tự kích hoạt gửi mail, lịch chạy nền hoặc ghi đè bản thật khi thử khôi phục.
+- Với nâng cấp skill đã được yêu cầu, chạy bản giải nén mới với --update-kit để cất bản cũ riêng. Việc này không nâng cấp website đã tạo. Khi thay đổi chức năng, chạy bộ kiểm thử tương ứng trong HUONG-DAN.md, gồm tests/studio.py cho thao tác trình duyệt và composer test cho các lớp PHP.
+
 ## Hoàn thiện
 
 1. Chỉnh NEW/config/site.json gồm thương hiệu, tiêu đề, lời hứa cụ thể, CTA, mục đích liên hệ, lợi ích và FAQ. Không bịa đánh giá, bằng chứng, học phí, cam kết hay số liệu. Với sản phẩm mới, tùy biến bố cục, hình ảnh và kiểu chữ theo thương hiệu thay vì chỉ thay tên.
