@@ -1,5 +1,7 @@
 # Chạy nhanh
 
+Sau khi đăng nhập, mở **Bắt đầu** để tạo nháp qua [phiếu triển khai](#phiếu-triển-khai) và xem dữ liệu mẫu theo ngành.
+
 Yêu cầu PHP 8.3 trở lên với pdo_sqlite, mbstring và session. Từ thư mục dự án, chạy
 
     php -S 127.0.0.1:8080 -t public public/index.php
@@ -93,3 +95,19 @@ Vào Trang đích → Bố cục trang → Thêm khối. Tìm tên có dấu ho�
 - Họ tên và đồng ý liên hệ luôn bắt buộc. Email hoặc điện thoại có thể để tùy chọn tùy cấu hình. Thông báo khi gửi thành công hiển thị trên trang. SMTP gửi thông báo đến quản trị viên. Chỉ xác nhận đã nhận yêu cầu khi chưa giữ chỗ hoặc chưa gửi tài liệu thật.
 - Với dự án V2, sao lưu trước khi nâng cấp. Giữ storage, public/media và config/site.json. Đối chiếu thay đổi đã tùy chỉnh, cập nhật đồng bộ src, resources, public và các tệp khóa. Khởi động lại PHP và tải lại tab admin cũ. V3 đọc nội dung cũ trong editions mà không sửa bản đã lưu. Lần lưu tiếp theo dùng mảng sections. Không tự hạ phiên bản sau khi đã lưu khối mới.
 - Khi viết mã cho dự án mới, lấy các trường hợp lệ theo Phung\Sections::catalog() trong src/Sections.php. Dùng type, active, heading, body, items và tùy chọn tone (plain, tint, ink), layout (grid, list, aside), button, a và b. Hai trường cuối đặt tiêu đề các cột so sánh. Kiểm tra bằng Sections::validate trước khi lưu. Chỉ công bố dữ liệu, logo và nhận xét được phép dùng.
+
+# Phiếu triển khai
+
+Sau khi đăng nhập, mở /admin?tab=setup. Có 6 bước gồm Mục tiêu, Nội dung, Đăng ký, Thương hiệu, Vận hành và Kiểm tra. Xem [bảy câu hỏi khởi đầu](examples/PHIEU-YEU-CAU.md). Phiếu cho phép lưu thiếu. Bấm Lưu phiếu trước khi rời trang. Bấm Tạo bản nháp để soạn trang từ các câu trả lời. Xem /admin/preview, hoàn thiện các khối trong Trang đích và chỉ xuất bản khi đã kiểm tra.
+
+Nội dung ở bốn bước đầu có thể hiển thị công khai sau khi xuất bản. Phiếu, phần ghi chú nội bộ và các dấu kiểm được lưu ở bảng intake trong storage/database.sqlite. Phiếu chỉ có một bản hiện tại. Tải JSON về nếu cần giữ nhiều bản. Dữ liệu JSON có cả ghi chú nội bộ. Không đưa mật khẩu, khóa API, thông tin SMTP, dữ liệu khách hoặc hồ sơ sức khỏe vào phiếu. Không lưu bản phiếu đã điền trong public hay Git. Phiếu nhập vào thay câu trả lời trên màn hình và bỏ dấu kiểm. Bấm Lưu phiếu để ghi lại.
+
+Có thể nhập một trong 10 tệp ví dụ ở examples. Tệp trống chứa 28 khóa. Bảy khóa cốt lõi gồm industry, brand, product, audience, outcome, cta, mode. Nếu muốn tạo nháp bằng dòng lệnh, lưu bản đã chỉnh trong storage/landing-brief.json và chạy từ thư mục gốc dự án.
+
+    php bin/brief.php --check storage/landing-brief.json
+    php bin/brief.php --draft storage/landing-brief.json
+    php bin/ready.php
+
+Lệnh kiểm tra phiếu dùng bộ nhớ tạm. Lệnh tạo nháp từ chối khi đã có phiếu hoặc nháp. Nếu cần thay nháp, xem nội dung đã lưu rồi thao tác trong Bắt đầu. Tạo lại từ phiếu sẽ dựng lại toàn bộ nháp và bỏ chỉnh sửa riêng trên bản nháp cũ. Trang đang chạy giữ nguyên đến khi xuất bản. Câu hỏi thường gặp trên trang chỉ lấy từ các cặp câu hỏi và trả lời đã điền.
+
+Trước khi đưa lên hosting, dùng php -v và php --ini để kiểm tra đúng PHP 8.3+ dòng 8.x, chạy bin/ready.php rồi kiểm tra riêng phiên bản và quyền của máy chủ web. Trên Windows khi có nhiều PHP, dùng Get-Command php -All trong PowerShell và chỉ định đường dẫn php.exe phù hợp. Bảy dấu kiểm ở bước cuối là xác nhận thủ công. Hoàn tất phiếu không đồng nghĩa đã kiểm tra máy chủ thật, email hay bàn giao tài liệu.

@@ -116,7 +116,7 @@ final class Sections {
                     $v=self::read($row,$key,$link?500:($key==='name'?150:600));
                     if($link && $v!=='' && !self::media($v,$key!=='url'))
                         throw new InvalidArgumentException("$label · $title cần ảnh đã tải lên hoặc URL HTTPS hợp lệ.");
-                    $optional=$key==='image' && !in_array($type,['gallery','before_after'],true);
+                    $optional=($key==='image' && !in_array($type,['gallery','before_after'],true)) || ($type==='benefits' && $key==='text');
                     if($strict && !$optional && $v==='') throw new InvalidArgumentException("$label · Điền $title hoặc bỏ dòng trống.");
                     $item[$key]=$v;
                 }

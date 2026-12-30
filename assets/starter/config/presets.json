@@ -30,10 +30,23 @@
     ],
     "faq": [
       [
+        "Có cần kinh nghiệm trước khi học?",
+        "Cho biết chủ đề bạn từng học và mục tiêu để người tư vấn gợi ý điểm bắt đầu."
+      ],
+      [
+        "Lộ trình gồm những gì?",
+        "Hãy nêu kỹ năng muốn rèn và thời gian có thể dành cho bài tập khi nhận tư vấn."
+      ],
+      [
         "Sau khi gửi biểu mẫu, tôi cần làm gì?",
         "Hãy kiểm tra thông tin liên hệ và để lại yêu cầu cụ thể để chúng tôi có thể phản hồi."
       ]
-    ]
+    ],
+    "guide": {
+      "product": "Lớp dự án đầu tay",
+      "audience": "Người mới muốn tự hoàn thành một dự án thực hành",
+      "hint": "Lịch học, thời lượng, học phí và giảng viên đã được xác nhận chưa?"
+    }
   },
   {
     "name": "Bất động sản",
@@ -66,10 +79,23 @@
     ],
     "faq": [
       [
+        "Tôi nên chuẩn bị thông tin gì?",
+        "Bạn có thể ghi khu vực, diện tích và khoảng ngân sách trong lời nhắn."
+      ],
+      [
+        "Gửi yêu cầu có giữ chỗ xem nhà không?",
+        "Lịch xem chỉ được xác nhận sau khi hai bên thống nhất thời gian."
+      ],
+      [
         "Sau khi gửi biểu mẫu, tôi cần làm gì?",
         "Hãy kiểm tra thông tin liên hệ và để lại yêu cầu cụ thể để chúng tôi có thể phản hồi."
       ]
-    ]
+    ],
+    "guide": {
+      "product": "Danh sách nhà theo nhu cầu",
+      "audience": "Người đang tìm nhà theo khu vực và ngân sách",
+      "hint": "Vị trí, khoảng giá, diện tích, hồ sơ và lịch xem nào có thể công bố?"
+    }
   },
   {
     "name": "Spa",
@@ -102,10 +128,23 @@
     ],
     "faq": [
       [
+        "Tôi chọn giờ như thế nào?",
+        "Ghi khung giờ mong muốn trong lời nhắn để cơ sở kiểm tra lịch."
+      ],
+      [
+        "Tôi cần đổi lịch thì làm gì?",
+        "Liên hệ lại với cơ sở qua kênh đã xác nhận giờ hẹn."
+      ],
+      [
         "Sau khi gửi biểu mẫu, tôi cần làm gì?",
         "Hãy kiểm tra thông tin liên hệ và để lại yêu cầu cụ thể để chúng tôi có thể phản hồi."
       ]
-    ]
+    ],
+    "guide": {
+      "product": "Lịch tư vấn chăm sóc",
+      "audience": "Người muốn chọn dịch vụ và giờ hẹn phù hợp",
+      "hint": "Dịch vụ, thời lượng, chi phí, chi nhánh và quy định đổi lịch ra sao?"
+    }
   },
   {
     "name": "Phòng khám",
@@ -138,10 +177,23 @@
     ],
     "faq": [
       [
+        "Tôi có cần gửi hồ sơ sức khỏe?",
+        "Chỉ cung cấp thông tin liên hệ. Vui lòng không nhập bệnh án hoặc thông tin sức khỏe."
+      ],
+      [
+        "Gửi form đã có lịch khám chưa?",
+        "Đây là yêu cầu đặt lịch. Vui lòng chờ bộ phận tiếp nhận xác nhận."
+      ],
+      [
         "Sau khi gửi biểu mẫu, tôi cần làm gì?",
         "Hãy kiểm tra thông tin liên hệ và để lại yêu cầu cụ thể để chúng tôi có thể phản hồi."
       ]
-    ]
+    ],
+    "guide": {
+      "product": "Tiếp nhận yêu cầu đặt lịch",
+      "audience": "Người muốn trao đổi với quầy tiếp nhận về lịch khám",
+      "hint": "Cơ sở, chuyên khoa, giờ tiếp nhận nào đang hoạt động? Không thu hồ sơ bệnh án ở đây."
+    }
   },
   {
     "name": "Phần mềm",
@@ -174,10 +226,23 @@
     ],
     "faq": [
       [
+        "Buổi demo nên tập trung vào đâu?",
+        "Bạn có thể đề xuất một quy trình thường dùng để nhóm giới thiệu chuẩn bị."
+      ],
+      [
+        "Tôi có phải gửi dữ liệu công ty không?",
+        "Hãy mô tả tình huống bằng ví dụ giả lập và giữ riêng dữ liệu doanh nghiệp."
+      ],
+      [
         "Sau khi gửi biểu mẫu, tôi cần làm gì?",
         "Hãy kiểm tra thông tin liên hệ và để lại yêu cầu cụ thể để chúng tôi có thể phản hồi."
       ]
-    ]
+    ],
+    "guide": {
+      "product": "Giới thiệu công cụ quản lý công việc",
+      "audience": "Nhóm cần giao việc và theo dõi tiến độ chung",
+      "hint": "Tính năng nào đã hoạt động? Ai phụ trách demo và dùng kênh nào?"
+    }
   },
   {
     "name": "Sản phẩm",
@@ -210,10 +275,23 @@
     ],
     "faq": [
       [
+        "Làm sao để chọn đúng mẫu?",
+        "Ghi mục đích sử dụng và khoảng ngân sách để nhận gợi ý phù hợp."
+      ],
+      [
+        "Gửi form có tạo đơn hàng không?",
+        "Đây là yêu cầu tư vấn. Đơn hàng cần thêm bước xác nhận."
+      ],
+      [
         "Sau khi gửi biểu mẫu, tôi cần làm gì?",
         "Hãy kiểm tra thông tin liên hệ và để lại yêu cầu cụ thể để chúng tôi có thể phản hồi."
       ]
-    ]
+    ],
+    "guide": {
+      "product": "Tư vấn lựa chọn sản phẩm",
+      "audience": "Người đang so sánh mẫu mã theo nhu cầu sử dụng",
+      "hint": "Mã hàng, giá, phí vận chuyển, bảo hành và đổi trả áp dụng thế nào?"
+    }
   },
   {
     "name": "Chuyên gia",
@@ -246,10 +324,23 @@
     ],
     "faq": [
       [
+        "Tôi nên chuẩn bị gì?",
+        "Chọn một câu hỏi chính và tóm tắt kết quả bạn mong muốn."
+      ],
+      [
+        "Khi nào có lịch chính thức?",
+        "Lịch được chốt sau khi hai bên xác nhận thời gian và hình thức trao đổi."
+      ],
+      [
         "Sau khi gửi biểu mẫu, tôi cần làm gì?",
         "Hãy kiểm tra thông tin liên hệ và để lại yêu cầu cụ thể để chúng tôi có thể phản hồi."
       ]
-    ]
+    ],
+    "guide": {
+      "product": "Buổi trao đổi cá nhân",
+      "audience": "Người cần làm rõ các lựa chọn trước khi ra quyết định",
+      "hint": "Chuyên môn, phạm vi hỗ trợ, lịch và phí trao đổi nào đã xác nhận?"
+    }
   },
   {
     "name": "Sự kiện",
@@ -282,10 +373,23 @@
     ],
     "faq": [
       [
+        "Gửi yêu cầu có đồng nghĩa đã có vé?",
+        "Mẫu này dùng để nhận chương trình. Hãy xem hướng dẫn đăng ký vé của ban tổ chức."
+      ],
+      [
+        "Tôi cần kiểm tra gì trước khi đến?",
+        "Đối chiếu thời gian, hình thức tham gia và hướng dẫn vào cửa trong thông báo chính thức."
+      ],
+      [
         "Sau khi gửi biểu mẫu, tôi cần làm gì?",
         "Hãy kiểm tra thông tin liên hệ và để lại yêu cầu cụ thể để chúng tôi có thể phản hồi."
       ]
-    ]
+    ],
+    "guide": {
+      "product": "Chương trình gặp gỡ cộng đồng",
+      "audience": "Người muốn biết nội dung chương trình trước khi tham dự",
+      "hint": "Ngày giờ, múi giờ, địa điểm, diễn giả và loại vé nào đã chốt?"
+    }
   },
   {
     "name": "Dịch vụ",
@@ -318,10 +422,23 @@
     ],
     "faq": [
       [
+        "Tôi cần gửi thông tin nào?",
+        "Bạn có thể mô tả mục tiêu, hạng mục và mốc thời gian dự kiến."
+      ],
+      [
+        "Chi phí được tính thế nào?",
+        "Cần thống nhất phạm vi và đầu ra trước khi lập báo giá cho dự án."
+      ],
+      [
         "Sau khi gửi biểu mẫu, tôi cần làm gì?",
         "Hãy kiểm tra thông tin liên hệ và để lại yêu cầu cụ thể để chúng tôi có thể phản hồi."
       ]
-    ]
+    ],
+    "guide": {
+      "product": "Tư vấn thiết kế thương hiệu",
+      "audience": "Đội ngũ cần xác định phạm vi dự án thương hiệu",
+      "hint": "Phạm vi, sản phẩm bàn giao, thời hạn, cách báo giá và hỗ trợ sau bàn giao là gì?"
+    }
   },
   {
     "name": "Ebook",
@@ -354,9 +471,22 @@
     ],
     "faq": [
       [
+        "Vì sao cần điền email?",
+        "Địa chỉ này giúp người phụ trách liên hệ về cách nhận tài liệu."
+      ],
+      [
+        "Tôi nhập sai email thì sao?",
+        "Vui lòng gửi lại yêu cầu bằng đúng địa chỉ email và ghi chú nếu cần."
+      ],
+      [
         "Sau khi gửi biểu mẫu, tôi cần làm gì?",
         "Hãy kiểm tra thông tin liên hệ và để lại yêu cầu cụ thể để chúng tôi có thể phản hồi."
       ]
-    ]
+    ],
+    "guide": {
+      "product": "Tài liệu và bài tập thực hành",
+      "audience": "Người thích học qua ví dụ và bài tập ngắn",
+      "hint": "Ai gửi tệp, định dạng nào và sau bao lâu? SMTP hiện chỉ báo cho quản trị viên."
+    }
   }
 ]

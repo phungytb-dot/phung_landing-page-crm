@@ -1,4 +1,4 @@
 interface:
   display_name: "Landing Page + Mini CRM"
-  short_description: "Tạo landing page có form và trang quản trị khách hàng"
-  default_prompt: "Dùng $landing-page-crm tạo landing page đăng ký khóa học, kèm trang admin và chạy thử trên máy."
+  short_description: "Hỏi đáp theo ngành, tạo landing page, form và CRM"
+  default_prompt: "Dùng $landing-page-crm hỏi từng nhóm thông tin còn thiếu, gợi ý dữ liệu theo ngành, tạo bản nháp landing page có CRM và chạy thử trên máy."

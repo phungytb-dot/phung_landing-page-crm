@@ -103,6 +103,8 @@ with tempfile.TemporaryDirectory() as tmp, sync_playwright() as p:
                 responsive(a,tab)
             from sections import exercise_sections
             exercise_sections(a,visitor,url,root,save,responsive,shots,png)
+            from setup_flow import exercise_setup
+            exercise_setup(a,visitor,url,root,shots,responsive)
             a.goto(url+'/admin?tab=settings')
             secret=a.locator('#enrollment').text_content()
             def code(offset):

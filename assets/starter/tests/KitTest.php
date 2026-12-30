@@ -73,6 +73,30 @@ final class KitTest extends TestCase {
             }
         }
     }
+    public function testIntakeExamplesAndPrivateAnswers(): void {
+        $db=database(':memory:');
+        $site=new Content($db);
+        $brief=new Phung\Brief($db,$site);
+        self::assertCount(10,$brief->examples());
+        foreach($brief->examples() as $name=>$example) {
+            $data=$example+['owner'=>'PRIVATE-KEYWORD','traffic'=>'PRIVATE-KEYWORD'];
+            $draft=$brief->draft($data);
+            self::assertStringNotContainsString('PRIVATE-KEYWORD',json_encode($draft));
+            self::assertSame($name==='Ebook'?'email':'phone',$draft['contact_mode']);
+            self::assertSame(['audience','benefits','faq'],array_column($draft['sections'],'type'));
+        }
+        $brief->persist(['brand'=>'Test'],['backup'],0,1);
+        self::assertSame(['backup'],$brief->state()['checked']);
+        self::assertSame('Test',$brief->state()['answers']['brand']);
+        $this->expectException(InvalidArgumentException::class);
+        $brief->persist([],[],0,0);
+    }
+    public function testIncompleteBriefRejected(): void {
+        $db=database(':memory:');
+        $brief=new Phung\Brief($db,new Content($db));
+        $this->expectException(InvalidArgumentException::class);
+        $brief->draft(['industry'=>'Khác']);
+    }
     public function testTwoFactorRejectsReuse(): void {
         $_SESSION=[];
         $dir=sys_get_temp_dir().'/factor-'.bin2hex(random_bytes(8));

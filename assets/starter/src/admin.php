@@ -50,6 +50,23 @@ $app->group('/admin',function($group) use($db,$view,$states,$store,$hash,$smtp,$
         return backToList($req,$r,$active?'Đã tắt xác thực hai bước':'Đã bật xác thực hai bước','settings');
     })->setName('admin.factor');
     $group->get('/preview',[\Phung\Website::class,'preview'])->setName('studio.preview');
+    $group->post('/brief',function($req,$r) use($db,$content){
+        $p=(array)$req->getParsedBody();
+        $brief=new \Phung\Brief($db,$content);
+        $raw=(array)($p['answers']??[]);
+        $apply=field($p,'action')==='generate';
+        try {
+            if($apply) {
+                $draft=$brief->draft($raw);
+                $editor=$content->editor();
+                if((int)field($p,'revision')!==$editor['revision']) throw new InvalidArgumentException('Trang đã thay đổi. Tải lại trước khi tạo nháp.');
+                if($editor['hasDraft'] && field($p,'replace')!=='yes') throw new InvalidArgumentException('Bạn đã có nháp. Hãy kiểm tra trước khi thay thế.');
+            }
+            $brief->persist($raw,array_filter((array)($p['checked']??[]),'is_string'),(int)field($p,'version'),(int)field($p,'step'));
+            if($apply) $content->save($draft,false,(int)field($p,'revision'));
+        } catch(InvalidArgumentException $e) {return result($r,422,$e->getMessage());}
+        return backToList($req,$r,$apply?'Đã tạo nháp từ phiếu. Kiểm tra trước khi xuất bản.':'Đã lưu phiếu triển khai',$apply?'studio':'setup');
+    })->setName('setup.save');
     $group->post('/inspect',[\Phung\Website::class,'inspect'])->setName('studio.inspect');
     $group->post('/content',[\Phung\Website::class,'save'])->setName('studio.save');
     $group->post('/media',[\Phung\Website::class,'media'])->setName('studio.media');
@@ -112,6 +129,7 @@ $app->group('/admin',function($group) use($db,$view,$states,$store,$hash,$smtp,$
         $summary=in_array($tab,['home','reports']);
         $report=$summary?analytics($db,$f):($tab==='smtp'?$smtp->dashboard():[]);
         if($tab==='settings') $report['enroll']=$factor->enrollment();
+        if($tab==='setup') $report=(new \Phung\Brief($db,$content))->panel();
         if($tab==='studio') $report=$content->editor();
         if($tab==='operations') {
             $logs=glob($store.'/audit-*.log')?:[];
@@ -134,7 +152,7 @@ $app->group('/admin',function($group) use($db,$view,$states,$store,$hash,$smtp,$
             default=>($tab==='tasks'?'due ASC,id':'created_at DESC,id DESC')
         };
         $size=$summary?6:20;
-        $items=in_array($tab,['settings','reports','smtp','studio','operations'])?[]:query($db,"SELECT * FROM leads$where ORDER BY $order LIMIT $size OFFSET $offset",$values)->fetchAll();
+        $items=in_array($tab,['settings','reports','smtp','studio','setup','operations'])?[]:query($db,"SELECT * FROM leads$where ORDER BY $order LIMIT $size OFFSET $offset",$values)->fetchAll();
         foreach ($items as &$row){
             $parts=preg_split('/\s+/u',$row['name']);
             $row['initials']=mb_strtoupper(mb_substr($parts[0],0,1).(count($parts)>1?mb_substr(end($parts),0,1):''));
@@ -158,7 +176,7 @@ $app->group('/admin',function($group) use($db,$view,$states,$store,$hash,$smtp,$
     if ($auth) return $handler->handle($req);
     if ($req->getUri()->getPath()==='/admin') {
         $target=field($req->getQueryParams(),'tab');
-        $_SESSION['redirect_tab']=in_array($target,['studio','reports','operations','smtp','tasks','settings','leads','trash'],true)?$target:'';
+        $_SESSION['redirect_tab']=in_array($target,['setup','studio','reports','operations','smtp','tasks','settings','leads','trash'],true)?$target:'';
         return jump(new Reply(),'/admin/login');
     }
     return result(new Reply(),403,'Cần đăng nhập.');

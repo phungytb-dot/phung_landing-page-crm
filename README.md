@@ -32,6 +32,16 @@ Trên Windows dùng `py -3` thay cho `python3`. Nếu dùng uv, chạy `uv run -
 
 Bộ cài giữ nguyên các skill đã có, kể cả phiên bản đã tùy chỉnh. Nếu một thư mục trùng tên thiếu tệp cần thiết, kiểm tra thông báo và sao lưu trước khi thay thế. Chạy lại để bổ sung phần còn thiếu. Xem phiên bản đã ghim trong [scripts/install.py](scripts/install.py). Không cài hook toàn máy. BMAD cần [uv](https://docs.astral.sh/uv/) khi chạy các công cụ riêng và có thể cần `$bmad setup` trong dự án cụ thể. Bản mẫu PHP chạy độc lập sau khi đã cài.
 
+## Bắt đầu với V3.1
+
+Sau khi cài và tạo dự án, mở **Quản trị → Bắt đầu**. Chọn ngành, bấm **Điền ví dụ theo ngành** để xem mẫu hoặc điền bảy mục có dấu *. Lưu phiếu để làm tiếp sau. Tạo bản nháp, xem thử và chỉnh lại ở Trang đích. Chỉ xuất bản khi đã kiểm tra nội dung.
+
+![Phiếu hỏi đáp và tiến độ tạo nháp](docs/setup.png)
+
+- [Phiếu 7 câu hỏi để gửi cho chủ dự án](assets/starter/examples/PHIEU-YEU-CAU.md) và [phiếu JSON trống](assets/starter/examples/00-phieu-trong.json).
+- [10 phiếu mẫu theo ngành](assets/starter/examples) có thể nhập bằng nút **Nhập JSON**. Chỉ dùng dữ liệu minh họa. Phiếu thực tế và bản sao SQLite chứa cả ghi chú nội bộ, cần được giữ riêng tư.
+- Từ thư mục dự án chạy `php bin/ready.php` để kiểm tra môi trường CLI, tệp thư viện, trạng thái thiết lập và quyền ghi. Xem [hướng dẫn](assets/starter/HUONG-DAN.md#phiếu-triển-khai) trước khi triển khai.
+
 ## V3 · Trình dựng trang với 24 loại khối
 
 ![Chỉnh bố cục, bật tắt và sắp xếp khối](docs/builder.png)
@@ -42,7 +52,7 @@ Sau khi tải về và giải nén, mở [docs/24-sections.html](docs/24-section
 - Đặt form ở phần mở đầu hoặc cuối trang. Chọn yêu cầu email, điện thoại hoặc cả hai. Tùy chỉnh thông báo sau khi gửi. Mẫu Ebook ưu tiên email. Việc gửi tài liệu cho khách cần quy trình riêng.
 - Chọn **Xem thử** trước khi lưu, chuyển giữa kích thước máy tính, tablet và điện thoại. Nháp và các phiên bản V2 giữ thứ tự khối khi được mở lại. [Hướng dẫn sử dụng](assets/starter/HUONG-DAN.md#thư-viện-khối-v3).
 
-## Nâng cấp lên V3
+## Nâng cấp lên V3.1
 
 Từ bản mới giải nén, chạy `python3 scripts/install.py --update-kit` rồi `python3 scripts/install.py --check`. Trên Windows dùng `py -3`. Bộ cài chuyển bản skill cũ sang thư mục lpcrm-backup-* cạnh thư mục skills, giữ nguyên các bộ kỹ năng đã có và bổ sung phần thiếu. Lệnh cài mặc định vẫn giữ bản hiện có. Để cập nhật website đã tạo, sao lưu dữ liệu và đối chiếu mã tùy chỉnh theo [hướng dẫn vận hành](assets/starter/HUONG-DAN.md#vận-hành).
 

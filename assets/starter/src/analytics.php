@@ -11,7 +11,7 @@ function scope(array $q, array $states): array {
     foreach (['tab','q','source','campaign','status','period','from','to','sort','due'] as $k) $f[$k]=mb_substr(field($q,$k),0,150);
     if (field($q,'date')!=='') $f['from']=$f['to']=field($q,'date');
     if (!$f['tab']) $f['tab']=($f['q']!=='' || $f['status']!=='')?'leads':'home';
-    if (!in_array($f['tab'],['home','reports','leads','tasks','trash','settings','smtp','studio','operations'],true)) $f['tab']='home';
+    if (!in_array($f['tab'],['home','reports','leads','tasks','trash','settings','smtp','studio','setup','operations'],true)) $f['tab']='home';
     if (!isset($states[$f['status']])) $f['status']='';
     $today=localNow();
     $day=$today->format('Y-m-d');

@@ -4,6 +4,7 @@
 .env
 *.sqlite*
 *.log
+landing-brief*.json
 /public/media/
 __pycache__/
 .phpunit.cache/

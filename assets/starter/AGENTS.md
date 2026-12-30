@@ -11,3 +11,5 @@
 Giữ admin có tổng quan, báo cáo, danh sách, lịch hẹn, Trang đích, Vận hành, SMTP, thùng rác và cài đặt. Định nghĩa thống kê trong HUONG-DAN.md. Không hiển thị số liệu giả. Khi đổi giao diện admin, kiểm tra public/admin.css và public/admin.js. Đối chiếu số liệu với đăng ký thật trên cơ sở dữ liệu kiểm thử. Đảm bảo trạng thái trống, lọc theo ngày UTC+7, màn hình nhỏ và CSV đã lọc hoạt động.
 
 V3 dùng src/Sections.php cho dữ liệu khối, resources/section.twig cho phần công khai và public/builder.js cho trình biên tập. Đọc mục Thư viện khối V3 trong HUONG-DAN.md. Giữ khả năng đọc các phiên bản V2. Khi đổi khối, chạy composer test và python tests/studio.py, kiểm tra thứ tự, biểu mẫu, giới hạn, giao diện điện thoại và khôi phục.
+
+Khi cần thu thập yêu cầu, dùng examples/PHIEU-YEU-CAU.md, hỏi nhóm nhỏ, tận dụng thông tin đã có. Phiếu riêng và checklist ở /admin?tab=setup. Không công khai ghi chú nội bộ. Có thể dùng php bin/ready.php và php bin/brief.php --check để kiểm tra. Luôn giữ ranh giới giữa dữ liệu ví dụ, thông tin công khai và dữ liệu thật.

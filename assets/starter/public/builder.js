@@ -102,7 +102,7 @@ function buildSections(form,pane,preview,upload) {
       },'sq',d===-1?'Nâng mục':'Hạ mục').disabled=!block.items[j+d]
       btn(head,'Bỏ',()=>{block.items.splice(j,1);updateItems(Math.max(0,j-1))},'btn danger')
       for(const [key,label] of Object.entries(fields)){
-        const optional=key==='image'&&!['gallery','before_after'].includes(block.type)
+        const optional=(key==='image'&&!['gallery','before_after'].includes(block.type))||(block.type==='benefits'&&key==='text')
         field(box,row,key,label+(optional?' (tùy chọn)':''))
       }
     })

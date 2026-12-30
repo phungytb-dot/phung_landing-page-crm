@@ -95,8 +95,8 @@ def install():
             check=current/'assets/vendor.sha256'
             if not check.is_file() or hashlib.sha256((current/'assets/vendor.zip').read_bytes()).hexdigest()!=check.read_text().strip():
                 raise ValueError('Thư viện PHP bị hỏng. Kiểm tra bản cài.')
-            if not (current/'assets/starter/src/Sections.php').is_file():
-                raise ValueError('Đã có bản cũ. Chạy bộ cài V3 với --update-kit.')
+            if not (current/'assets/starter/src/Brief.php').is_file():
+                raise ValueError('Đã có bản cũ. Chạy bộ cài V3.1 với --update-kit.')
         print('Thiếu: '+', '.join(missing) if missing else 'OK: đủ '+str(len(wanted))+' skill và thư mục mô-đun.')
         return int(bool(missing))
     for name in missing:
@@ -109,7 +109,7 @@ def install():
         if current.is_symlink() or current.resolve()!=current or current==ROOT or current in ROOT.parents:
             raise ValueError('Hãy chạy từ bản giải nén riêng và kiểm tra thư mục đích.')
         missing.append(MAIN)
-    elif MAIN not in missing and not (current/'assets/starter/src/Sections.php').is_file():
+    elif MAIN not in missing and not (current/'assets/starter/src/Brief.php').is_file():
         print('Đang giữ bản cũ. Để nâng cấp, chạy lại bản giải nén mới với --update-kit.')
     target.mkdir(parents=True,exist_ok=True)
     with TemporaryDirectory(prefix='.lp-',dir=target) as temp:

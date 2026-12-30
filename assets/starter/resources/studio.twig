@@ -3,6 +3,7 @@
 {{ui.csrf(csrf)}}<input type="hidden" name="revision" value="{{revision}}">
 <div class="box pbox studio-edit">
 <div class="line"><h2>Trình chỉnh sửa</h2>{{ui.state(hasDraft?'later':'won',hasDraft?'Có bản nháp':'Đang hiển thị')}}</div>
+<a class="link mt-3" href="/admin?tab=setup">Tạo nháp từ phiếu hỏi đáp →</a>
 <div class="studio-tabs" role="group" aria-label="Chọn phần chỉnh sửa">
 {% for key,title in {'copy':'Nội dung','design':'Giao diện','blocks':'Bố cục trang','form':'Biểu mẫu','seo':'SEO','contact':'Liên hệ'} %}<button type="button" data-pane="{{key}}">{{title}}</button>{% endfor %}
 </div>

@@ -1,0 +1,71 @@
+{% import 'ui.twig' as ui %}
+<form id="setup" data-save method="post" action="{{url_for('setup.save')}}" data-samples="{{examples|json_encode}}" data-hints="{{hints|json_encode}}">
+{{ui.csrf(csrf)}}
+<input type="hidden" name="version" value="{{intake.version}}">
+<input type="hidden" name="revision" value="{{revision}}">
+<input type="hidden" name="step" value="{{intake.step}}">
+<input type="hidden" name="replace" value="no">
+<div class="guide-main box pbox">
+<div class="guide-heading"><div><small id="guide-index"></small><h2 id="guide-title">Phiếu triển khai</h2></div>
+<button type="submit" name="action" value="save" class="btn">Lưu phiếu</button></div>
+<div class="guide-tabs" aria-label="Các bước">
+{% for name,fields in steps %}<button type="button" data-screen="{{loop.index0}}">{{name}}</button>{% endfor %}
+<button type="button" data-screen="5">Kiểm tra</button>
+</div>
+{% for name,fields in steps %}
+<div data-screen-body="{{loop.index0}}" class="questions" hidden>
+{% if loop.first %}<p class="guide-note">Chỉ cần 7 mục có dấu * để tạo nháp. Bạn có thể lưu phiếu đang điền dở. Các bước 1–4 dùng để tạo nội dung công khai.</p>{% endif %}
+{% if loop.index==5 %}<p class="guide-note">Ghi chú nội bộ. Không nhập mật khẩu, khóa API, thông tin SMTP hoặc dữ liệu khách hàng. Các câu trả lời ở đây sẽ đi kèm tệp JSON.</p>{% endif %}
+{% for key,field in fields %}
+<div>
+<label for="ask-{{key}}">{{field[0]}} {% if key in requiredKeys %}<span class="must">*</span>{% endif %}</label>
+{% if key in ['industry','mode'] %}
+<select id="ask-{{key}}" name="answers[{{key}}]" data-answer="{{key}}">
+<option value="">Chọn một phương án</option>
+{% set choices=key=='industry'?hints:modes %}
+{% for k,v in choices %}<option value="{{k}}" {{intake.answers[key]==k?'selected'}}>{{key=='industry'?k:v}}</option>{% endfor %}
+{% if key=='industry' %}<option value="Khác" {{intake.answers.industry=='Khác'?'selected'}}>Khác</option>{% endif %}
+</select>
+{% if key=='industry' %}<div class="sample-actions"><button type="button" class="link" id="use-example">Điền ví dụ theo ngành</button><small id="sample-info"></small></div>{% endif %}
+{% elseif field[1]>180 and key not in ['logo','image','domain'] %}
+<textarea id="ask-{{key}}" name="answers[{{key}}]" rows="3" data-answer="{{key}}" maxlength="{{field[1]}}">{{intake.answers[key]}}</textarea>
+{% else %}
+<input id="ask-{{key}}" name="answers[{{key}}]" value="{{intake.answers[key]}}" maxlength="{{field[1]}}" data-answer="{{key}}">
+{% endif %}
+{% if key=='domain' %}<small>Để trống khi chạy thử. Tên miền này sẽ mở lập chỉ mục khi xuất bản.</small>{% endif %}
+{% if key=='next' %}<small>Chỉ xác nhận bước đã thực hiện. Thư SMTP báo cho quản trị viên, không tự giao tài liệu cho khách.</small>{% endif %}
+</div>
+{% endfor %}
+</div>
+{% endfor %}
+<div data-screen-body="5" hidden class="questions">
+<p class="guide-note">Đánh dấu từng việc bạn đã kiểm tra thực tế. Đây là danh sách tự kiểm tra, không phải kết quả quét máy chủ.</p>
+{% for k,label in checks %}<label class="check-line"><input type="checkbox" name="checked[]" value="{{k}}" {{k in intake.checked?'checked'}}><span>{{label}}</span></label>{% endfor %}
+<div class="tools">
+{% for k,title in {'settings':'Tài khoản','smtp':'Email SMTP','operations':'Vận hành','studio':'Biên tập trang'} %}<a target="_blank" rel="noopener" class="link" href="/admin?tab={{k}}">{{title}} ↗</a>{% endfor %}
+</div>
+</div>
+<div class="guide-nav"><button class="btn" type="button" id="prev-step">← Quay lại</button><button type="button" class="btn primary" id="next-step">Tiếp tục →</button></div>
+</div>
+<div class="guide-side">
+<section class="box pbox">
+<div class="guide-heading"><h2>Thông tin tạo nháp</h2><b id="required-count"></b></div>
+<progress value="0" max="7" id="completion" aria-label="Tiến độ tạo nháp"></progress>
+<div class="requirements">
+{% for key in requiredKeys %}<button type="button" data-required="{{key}}"><span></span>{{{'industry':'Ngành nghề','brand':'Thương hiệu','product':'Sản phẩm','audience':'Đối tượng','outcome':'Kết quả','cta':'Nút hành động','mode':'Kênh liên hệ'}[key]}}</button>{% endfor %}
+</div>
+<p id="sector-hint" class="guide-note"></p>
+<p id="brief-warning" class="danger" role="alert"></p>
+{% if hasDraft %}<p class="muted">Bạn đang có một bản nháp. Tạo lại sẽ thay nháp hiện có. <a target="_blank" rel="noopener" class="link" href="/admin/preview">Xem nháp ↗</a></p>{% endif %}
+<button name="action" value="generate" data-existing="{{hasDraft?'yes':'no'}}" class="btn primary" id="generate-draft">Tạo bản nháp {{ui.icon('arrow-up-right')}}</button>
+<small id="save-note" aria-live="polite">Chưa xuất bản. Kiểm tra nội dung ở Trang đích trước khi công khai.</small>
+</section>
+<section class="box pbox">
+<div class="guide-heading"><h2>Phiếu dữ liệu</h2><b id="launch-count"></b></div>
+<p class="muted">Tệp JSON gồm cả ghi chú nội bộ. Giữ riêng tư. Ô kiểm triển khai chỉ lưu trên máy chủ này.</p>
+<div class="tools"><button type="button" id="export-brief" class="btn">Tải phiếu</button><button type="button" id="import-brief" class="btn">Nhập JSON</button></div>
+<input type="file" id="brief-file" accept=".json,application/json" hidden>
+</section>
+</div>
+</form>
+<script defer src="/setup.js"></script>

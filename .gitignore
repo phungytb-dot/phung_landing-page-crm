@@ -8,6 +8,7 @@
 **/vendor/
 **/node_modules/
 *.log
+landing-brief*.json
 first-login.txt
 admin.hash
 admin.email
