@@ -22,7 +22,7 @@
 <tbody>
 {% for l in items %}<tr id="lead-{{l.id}}">
 <td><button class="person" data-open="editor-{{l.id}}"><span class="avatar av{{l.id%5}}">{{l.initials}}</span><span>{{l.name}}<small>{{l.email}}</small></span></button></td>
-<td><a href="tel:{{l.phone}}">{{l.phone}}</a></td>
+<td>{% if l.phone %}<a href="tel:{{l.phone}}">{{l.phone}}</a>{% else %}—{% endif %}</td>
 <td class="source">{{l.utm_source==''?'Không gắn UTM':l.utm_source}}</td>
 <td>{{ui.state(l.status,states[l.status])}}</td>
 <td>{% if tab=='tasks' %}<span class="{{l.due<now?'danger':''}}">{{l.due|date('d/m/Y · H:i','UTC')}}{{l.due<now?' · Quá hạn':''}}</span>{% else %}{{l.created_at|date('d/m/Y · H:i','Asia/Ho_Chi_Minh')}}{% endif %}</td>

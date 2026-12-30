@@ -41,14 +41,14 @@ Giữ trang Email SMTP ở /admin?tab=smtp, dùng nhóm route Slim được bả
 
 ## Biên tập và vận hành
 
-- Với dự án đã xuất bản, dùng Trang đích (/admin?tab=studio) để chỉnh nháp. Không dùng config/site.json để ghi đè nội dung đã lưu. Có 10 mẫu nội dung, ba bố cục, sắp xếp khối, nhận diện và SEO. Xác nhận mục đích thu dữ liệu. Chỉ xuất bản khi được yêu cầu, chỉ đặt tên miền khi đã biết địa chỉ HTTPS chính thức.
+- Với dự án đã xuất bản, dùng Trang đích (/admin?tab=studio) để chỉnh nháp. Không dùng config/site.json để ghi đè nội dung đã lưu. Có 10 mẫu nội dung, ba bố cục và 24 loại khối. Đọc mục Thư viện khối V3 trong assets/starter/HUONG-DAN.md. Dùng src/Sections.php làm chuẩn kiểu dữ liệu. Chọn khối theo mục tiêu, chỉ thêm đánh giá, chứng nhận, giá hoặc kết quả đã được xác nhận. Không đưa số liệu CRM lên trang công khai. Với ebook qua email, chọn email bắt buộc và xác minh cách giao tài liệu. Không hứa tự gửi sách qua SMTP quản trị. Xác nhận mục đích thu dữ liệu. Chỉ xuất bản khi được yêu cầu, chỉ đặt tên miền khi đã biết địa chỉ HTTPS chính thức.
 - Kiểm tra GD có WebP khi tải ảnh, OpenSSL khi cấu hình SMTP. Bảo vệ storage/security.sqlite, khóa SMTP và ảnh của dự án. Không đọc hoặc chụp khóa TOTP. Tùy chọn xác thực hai bước nằm trong Cài đặt. Báo cáo có chi phí nhập tay và ROAS ước tính. Không tự kích hoạt gửi mail, lịch chạy nền hoặc ghi đè bản thật khi thử khôi phục.
 - Với nâng cấp skill đã được yêu cầu, chạy bản giải nén mới với --update-kit để cất bản cũ riêng. Việc này không nâng cấp website đã tạo. Khi thay đổi chức năng, chạy bộ kiểm thử tương ứng trong HUONG-DAN.md, gồm tests/studio.py cho thao tác trình duyệt và composer test cho các lớp PHP.
 
 ## Hoàn thiện
 
 1. Chỉnh NEW/config/site.json gồm thương hiệu, tiêu đề, lời hứa cụ thể, CTA, mục đích liên hệ, lợi ích và FAQ. Không bịa đánh giá, bằng chứng, học phí, cam kết hay số liệu. Với sản phẩm mới, tùy biến bố cục, hình ảnh và kiểu chữ theo thương hiệu thay vì chỉ thay tên.
-2. Tùy chỉnh resources/*.twig và resources/app.css khi cần. Dùng npm ci và npm run build tại NEW khi đổi class, CSS hay nâng cấp Alpine. Bản đã biên dịch đủ để đổi nội dung JSON. Giữ tài nguyên cục bộ và kiểm tra dấu tiếng Việt. Thay đổi trường form phải đồng bộ validate, schema/migration, hiển thị, CSV và test.
+2. Tùy chỉnh resources/*.twig và resources/app.css khi cần. Dùng npm ci và npm run build tại NEW khi đổi class, CSS hay nâng cấp Alpine hoặc SortableJS. Bản đã biên dịch đủ để đổi nội dung JSON. Giữ tài nguyên cục bộ và kiểm tra dấu tiếng Việt. Thay đổi trường form phải đồng bộ validate, schema/migration, hiển thị, CSV và test.
 3. Từ NEW chạy python tests/smoke.py và kiểm tra giao diện theo workflow. Thử trên bản sao tạm để không làm mất mật khẩu lần đầu của người dùng hay làm bẩn dữ liệu thật.
 4. Khi cần xem ngay, từ NEW chạy php -S 127.0.0.1:8080 -t public public/index.php, chọn cổng trống khác khi cần. Chỉ báo đang chạy khi đã kiểm tra phản hồi. Giữ máy chủ xem trước cục bộ nếu người dùng cần truy cập. Không dùng máy chủ thử nghiệm làm production.
 5. Bàn giao liên kết thư mục, URL / và /admin nếu đang chạy, lệnh khởi động lại, vị trí storage/first-login.txt và HUONG-DAN.md của dự án. Nhắc lưu mật khẩu riêng trước khi đăng nhập lần đầu, không in bí mật vào chat. Nêu các giả định, kết quả đã kiểm tra và phần chưa kiểm tra. Khi triển khai thật, đọc checklist trong HUONG-DAN.md.

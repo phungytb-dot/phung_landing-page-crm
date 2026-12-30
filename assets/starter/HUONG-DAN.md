@@ -73,3 +73,23 @@ Lệnh cuối có thể gửi email thật tới quản trị viên nếu thông
 # Kiểm tra bản phát hành
 
 Từ dự án mới, chạy python tests/smoke.py. Dùng Python có cryptography >= 41 cho tests/smtp.py và Playwright có Chromium cho tests/studio.py. Bài thử trình duyệt cần GD hỗ trợ WebP. Để chạy PHPUnit, dùng composer install rồi composer test trong bản phát triển. Khi triển khai, dùng composer install --no-dev từ tệp khóa hoặc thư viện đóng gói. Các bài thử không cần tài khoản admin thật.
+
+# Thư viện khối V3
+
+Vào Trang đích → Bố cục trang → Thêm khối. Tìm tên có dấu hoặc không dấu. Chọn một khối để thêm vào cuối danh sách. Khối Thông báo được chèn đầu tiên. Khi ở đầu danh sách đang bật, nó xuất hiện phía trên thanh điều hướng.
+
+| Nhóm | Các phần có sẵn |
+|---|---|
+| Dùng chung | Đầu trang, mở đầu, biểu mẫu, chân trang |
+| Thu hút | Thông báo, đối tác và chứng nhận, vấn đề của khách hàng, giải pháp |
+| Giới thiệu | Lợi ích, tính năng, quy trình, demo sản phẩm, thư viện ảnh, đối tượng phù hợp, bảng so sánh, trước và sau |
+| Tin cậy | Đánh giá, dự án thực tế, số liệu nổi bật, đội ngũ và chuyên gia, cam kết |
+| Chuyển đổi | Giá và ưu đãi, câu hỏi thường gặp, lời mời cuối trang |
+
+- Bốn phần dùng chung có lối tắt riêng. Chỉnh hoặc ẩn thanh điều hướng trong Giao diện. Sửa mở đầu ở Nội dung. Trong Biểu mẫu chọn vị trí cạnh lời giới thiệu hoặc cuối trang, trường bắt buộc và thông báo thành công. Chỉnh chân trang ở Liên hệ.
+- Có thể thêm tối đa 40 khối nội dung, mỗi khối tối đa 12 mục. Chọn tên để mở, nhập tiêu đề, mô tả và dữ liệu. Tùy chọn nền, bố cục và nhãn nút. Nút mặc định dẫn về cùng biểu mẫu. Nút demo mở liên kết HTTPS.
+- Kéo tay nắm hoặc dùng mũi tên để thay đổi thứ tự. Tắt để ẩn nhưng giữ dữ liệu. Nhân bản để tạo bản độc lập rồi sửa. Chọn Xóa khối để loại khỏi bản đang sửa. Áp dụng mẫu ngành sẽ thay các khối đang biên tập, hãy lưu phần cần giữ trước.
+- Xem thử cho phép kiểm tra nội dung chưa lưu ở chiều rộng cửa sổ, 768 hoặc 390 px, tối đa bằng màn hình hiện tại. Lưu nháp cho phép để trống mục đang soạn. Muốn xuất bản, điền đủ các dòng đang bật hoặc ẩn khối. Ảnh tải lên là công khai, kể cả khi chỉ lưu nháp. Dùng hai ảnh cùng góc và tỉ lệ cho phần Trước và sau.
+- Họ tên và đồng ý liên hệ luôn bắt buộc. Email hoặc điện thoại có thể để tùy chọn tùy cấu hình. Thông báo khi gửi thành công hiển thị trên trang. SMTP gửi thông báo đến quản trị viên. Chỉ xác nhận đã nhận yêu cầu khi chưa giữ chỗ hoặc chưa gửi tài liệu thật.
+- Với dự án V2, sao lưu trước khi nâng cấp. Giữ storage, public/media và config/site.json. Đối chiếu thay đổi đã tùy chỉnh, cập nhật đồng bộ src, resources, public và các tệp khóa. Khởi động lại PHP và tải lại tab admin cũ. V3 đọc nội dung cũ trong editions mà không sửa bản đã lưu. Lần lưu tiếp theo dùng mảng sections. Không tự hạ phiên bản sau khi đã lưu khối mới.
+- Khi viết mã cho dự án mới, lấy các trường hợp lệ theo Phung\Sections::catalog() trong src/Sections.php. Dùng type, active, heading, body, items và tùy chọn tone (plain, tint, ink), layout (grid, list, aside), button, a và b. Hai trường cuối đặt tiêu đề các cột so sánh. Kiểm tra bằng Sections::validate trước khi lưu. Chỉ công bố dữ liệu, logo và nhận xét được phép dùng.

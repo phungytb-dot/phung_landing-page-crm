@@ -1,0 +1,61 @@
+{% set t=part.type %}
+{% set label=part.button ?: site.cta %}
+<section id="section-{{seq}}" data-section="{{t}}" class="segment kind-{{t}} tone-{{part.tone}} view-{{part.layout}}">
+<div class="wrap segment-inner">
+{% if part.heading or part.body %}
+<div class="segment-intro">
+{% if part.heading %}<h2>{{part.heading}}</h2>{% endif %}
+{% if part.body %}<p>{{part.body}}</p>{% endif %}
+</div>
+{% endif %}
+{% if t=='comparison' %}
+<table>
+<thead><tr><th scope="col">Tiêu chí</th><th scope="col">{{part.a ?: 'Lựa chọn A'}}</th><th scope="col">{{part.b ?: 'Lựa chọn B'}}</th></tr></thead>
+<tbody>{% for row in part.items %}<tr><th scope="row">{{row.name}}</th><td>{{row.left}}</td><td>{{row.right}}</td></tr>{% endfor %}</tbody>
+</table>
+{% elseif t=='faq' %}
+<div class="answers">
+{% for row in part.items %}<details><summary>{{row.name}}</summary><p>{{row.text}}</p></details>{% endfor %}
+</div>
+{% elseif part.items %}
+<div class="tiles">
+{% for row in part.items %}
+{% if t=='gallery' %}
+<figure>{% if row.image %}<button class="enlarge" type="button" aria-label="Phóng to ảnh {{row.name}}"><img src="{{row.image}}" alt="{{row.name}}" loading="lazy"></button>{% endif %}<figcaption>{{row.name}}</figcaption></figure>
+{% elseif t=='before_after' %}
+<figure>
+{% if row.image and row.after %}
+<div class="reveal">
+<img src="{{row.image}}" alt="Trước · {{row.name}}" loading="lazy">
+<img src="{{row.after}}" alt="Sau · {{row.name}}" loading="lazy">
+<span>Trước</span><span>Sau</span>
+</div>
+<input type="range" min="0" max="100" value="50" aria-label="So sánh trước và sau · {{row.name}}">
+{% endif %}
+<figcaption>{{row.name}}</figcaption>
+</figure>
+{% elseif t=='testimonials' %}
+<figure class="tile"><blockquote>“{{row.text}}”</blockquote>
+<figcaption>{% if row.image %}<img src="{{row.image}}" loading="lazy" alt="">{% endif %}{{row.name}}</figcaption></figure>
+{% else %}
+<article class="tile">
+{% if row.image %}<img loading="lazy" src="{{row.image}}" alt="{{row.name}}">{% endif %}
+{% if t in ['benefits','steps'] %}<span class="step">{{'%02d'|format(loop.index)}}</span>{% endif %}
+{% if t in ['guarantee','audience'] %}<span class="step" aria-hidden="true">✓</span>{% endif %}
+{% if t=='pain' %}<span class="pain-dot" aria-hidden="true"></span>{% endif %}
+<h3>{{row.name}}</h3>
+{% if t=='offer' %}<strong class="price">{{row.price}}</strong>{% endif %}
+{% if row.text %}<p>{{row.text}}</p>{% endif %}
+{% if t=='cases' %}<strong class="outcome">{{row.result}}</strong>{% endif %}
+{% if t=='demo' and row.url %}<a href="{{row.url}}" class="demo-link" target="_blank" rel="noopener noreferrer">{{part.button ?: 'Xem bản demo'}} ↗</a>{% endif %}
+{% if t=='offer' %}<a class="btn" href="#dang-ky">{{label}} →</a>{% endif %}
+</article>
+{% endif %}
+{% endfor %}
+</div>
+{% endif %}
+{% if t in ['announcement','final','faq'] or (t=='offer' and not part.items) or (part.button and t not in ['demo','offer']) %}
+<a class="btn segment-cta" href="#dang-ky">{{label}} →</a>
+{% endif %}
+</div>
+</section>

@@ -45,7 +45,7 @@ with tempfile.TemporaryDirectory() as tmp, sync_playwright() as p:
             a.wait_for_selector('#studio')
             assert a.locator('#preset option').count()==11
             responsive(a,'studio')
-            for key in ['design','blocks','contact','seo','copy']:
+            for key in ['design','blocks','form','contact','seo','copy']:
                 a.click('[data-pane='+key+']')
                 a.set_viewport_size(dict(width=350,height=860))
                 assert a.evaluate('document.documentElement.scrollWidth')<=350,key
@@ -101,6 +101,8 @@ with tempfile.TemporaryDirectory() as tmp, sync_playwright() as p:
                 a.goto(url+'/admin?tab='+tab)
                 a.wait_for_selector('h1')
                 responsive(a,tab)
+            from sections import exercise_sections
+            exercise_sections(a,visitor,url,root,save,responsive,shots,png)
             a.goto(url+'/admin?tab=settings')
             secret=a.locator('#enrollment').text_content()
             def code(offset):

@@ -17,7 +17,7 @@ final class Content {
             'privacy'=>'','offer'=>'','price'=>''];
     }
     private function decode($row): array {
-        return $row ? json_decode($row,true,512,JSON_THROW_ON_ERROR)+$this->defaults() : $this->defaults();
+        return Sections::upgrade($row ? json_decode($row,true,512,JSON_THROW_ON_ERROR)+$this->defaults() : $this->defaults());
     }
     public function published(): array {
         return $this->decode($this->db->query("SELECT body FROM editions WHERE published=1 ORDER BY id DESC LIMIT 1")->fetchColumn());
@@ -32,12 +32,22 @@ final class Content {
         return $this->decode($stored);
     }
     public function editor(): array {
-        return ['draft'=>$this->draft(),'hasDraft'=>(bool)$this->db->query("SELECT 1 FROM editions WHERE published=0")->fetchColumn(),
+        $presets=json_decode(file_get_contents(dirname(__DIR__).'/config/presets.json'),true,512,JSON_THROW_ON_ERROR);
+        foreach ($presets as &$sample) {
+            $sample['sections']=Sections::legacy($sample+['price'=>'','offer'=>'']+$this->defaults());
+            $sample['contact_mode']=$sample['name']==='Ebook'?'email':'phone';
+            $sample['success']=match ($sample['name']) {
+                'Ebook'=>'Đã nhận yêu cầu nhận sách qua email. Cảm ơn bạn!',
+                'Phòng khám','Spa','Chuyên gia','Phần mềm','Bất động sản'=>'Đã nhận yêu cầu. Vui lòng chờ liên hệ để xác nhận lịch.',
+                default=>Sections::DEFAULTS['success'],
+            };
+        }
+        return ['catalog'=>Sections::catalog(),'draft'=>$this->draft(),'hasDraft'=>(bool)$this->db->query("SELECT 1 FROM editions WHERE published=0")->fetchColumn(),
             'history'=>$this->db->query("SELECT id,created_at FROM editions WHERE published=1 ORDER BY id DESC LIMIT 10")->fetchAll(),
             'revision'=>(int)$this->db->query('SELECT MAX(id) FROM editions')->fetchColumn(),
-            'presets'=>json_decode(file_get_contents(dirname(__DIR__).'/config/presets.json'),true,512,JSON_THROW_ON_ERROR)];
+            'presets'=>$presets];
     }
-    public function validate(array $input): array {
+    public function validate(array $input,bool $publish=true): array {
         $d=[];
         foreach(self::LIMITS as $k=>$max) {
             $d[$k]=field($input,$k);
@@ -75,6 +85,8 @@ final class Content {
                 $d[$k][]=[$a,$b];
             }
         }
+        $d+=Sections::settings($input);
+        $d['sections']=array_key_exists('sections',$input)?Sections::validate($input['sections'],$publish):Sections::legacy($d);
         return $d;
     }
     public function save(array $content,bool $publish,?int $revision=null): void {

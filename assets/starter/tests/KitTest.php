@@ -19,7 +19,7 @@ final class KitTest extends TestCase {
     }
     public function testAllPresets(): void {
         $site=new Content(database(':memory:'));
-        $presets=json_decode(file_get_contents(__DIR__.'/../config/presets.json'),true,512,JSON_THROW_ON_ERROR);
+        $presets=$site->editor()['presets'];
         self::assertCount(10,$presets);
         foreach ($presets as $preset) {
             $checked=$site->validate($preset+$site->published());
@@ -30,6 +30,48 @@ final class KitTest extends TestCase {
         $site=new Content(database(':memory:'));
         $this->expectException(InvalidArgumentException::class);
         $site->validate(['domain'=>'javascript:alert(1)']+$site->published());
+    }
+    public function testLegacyDraftAndPublishedOrder(): void {
+        $db=database(':memory:');
+        $site=new Content($db);
+        $v2=$site->published();
+        unset($v2['sections']);
+        $v2['price']='Giá cũ';
+        $v2['visible']='faq,offer';
+        $site->save($v2,true);
+        $converted=$site->published()['sections'];
+        self::assertSame(['faq','offer','benefits'],array_column($converted,'type'));
+        self::assertSame('Giá cũ',$converted[1]['heading']);
+        self::assertFalse($converted[2]['active']);
+        $site->save($site->validate($site->published()),false);
+        self::assertSame($converted[2]['items'],$site->draft()['sections'][2]['items']);
+        self::assertSame($converted,$site->published()['sections']);
+    }
+    public function testSectionsPublishingContract(): void {
+        $section=['type'=>'gallery','active'=>true,'items'=>[['name'=>'Ảnh']]];
+        self::assertCount(20,Phung\Sections::catalog());
+        self::assertCount(1,Phung\Sections::validate([$section],false));
+        self::assertFalse(Phung\Sections::validate([['active'=>false]+$section],true)[0]['active']);
+        $this->expectException(InvalidArgumentException::class);
+        Phung\Sections::validate([$section],true);
+    }
+    public function testSectionInputLimits(): void {
+        $invalid=[
+            'bad JSON',
+            [['type'=>'arbitrary','active'=>true]],
+            [['type'=>'gallery','active'=>true,'items'=>[['image'=>'data:text/plain,test']]]],
+            [['type'=>'demo','active'=>true,'items'=>[['url'=>'javascript:alert(1)']]]],
+            array_fill(0,41,['type'=>'final','active'=>false]),
+            [['type'=>'faq','active'=>true,'items'=>array_fill(0,13,[])]],
+        ];
+        foreach($invalid as $value) {
+            try {
+                Phung\Sections::validate($value,false);
+                self::fail('Expected a validation error');
+            } catch(InvalidArgumentException $e) {
+                self::assertNotEmpty($e->getMessage());
+            }
+        }
     }
     public function testTwoFactorRejectsReuse(): void {
         $_SESSION=[];

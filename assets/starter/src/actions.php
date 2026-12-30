@@ -19,7 +19,7 @@ function saveLead(PDO $db,array $states,$req,$r,int $id) {
     $note=field($p,'note');
     $due=field($p,'due');
     $amount=is_int($p['amount']??null)?(string)$p['amount']:field($p,'amount');
-    if (!$name || mb_strlen($name)>100 || !preg_match('/^\+?\d{9,15}$/D',$phone) ||
+    if (!$name || mb_strlen($name)>100 || ($phone==='' && $email==='') || ($phone!=='' && !preg_match('/^\+?\d{9,15}$/D',$phone)) ||
         ($email!=='' && (strlen($email)>254 || !filter_var($email,FILTER_VALIDATE_EMAIL))) ||
         mb_strlen($message)>1500 || !isset($states[$status]) || mb_strlen($note)>2000 ||
         ($amount!=='' && !preg_match('/^\d{1,12}$/D',$amount)) ||
@@ -43,7 +43,7 @@ function csvDownload(PDO $db,$r,array $f,array $states) {
     while ($l=$rows->fetch()) {
         $row=[$l['id'],$l['name'],$l['phone'],$l['email'],$l['message'],$states[$l['status']],$l['note'],$l['utm_source'],$l['utm_medium'],$l['utm_campaign'],$l['utm_content'],$l['created_at'],$l['due'],$l['amount'],$l['consent_at']];
         foreach ($row as $i=>$value) {
-            if ($i===2 || preg_match('/^[\p{Z}\p{C}\s]*[=+@\-]/u',(string)$value)) $row[$i]="'".$value;
+            if (($i===2 && $value!=='') || preg_match('/^[\p{Z}\p{C}\s]*[=+@\-]/u',(string)$value)) $row[$i]="'".$value;
         }
         fputcsv($fp,$row,',','"','');
     }

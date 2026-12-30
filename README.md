@@ -32,7 +32,17 @@ Trên Windows dùng `py -3` thay cho `python3`. Nếu dùng uv, chạy `uv run -
 
 Bộ cài giữ nguyên các skill đã có, kể cả phiên bản đã tùy chỉnh. Nếu một thư mục trùng tên thiếu tệp cần thiết, kiểm tra thông báo và sao lưu trước khi thay thế. Chạy lại để bổ sung phần còn thiếu. Xem phiên bản đã ghim trong [scripts/install.py](scripts/install.py). Không cài hook toàn máy. BMAD cần [uv](https://docs.astral.sh/uv/) khi chạy các công cụ riêng và có thể cần `$bmad setup` trong dự án cụ thể. Bản mẫu PHP chạy độc lập sau khi đã cài.
 
-## Nâng cấp lên V2
+## V3 · Trình dựng trang với 24 loại khối
+
+![Chỉnh bố cục, bật tắt và sắp xếp khối](docs/builder.png)
+
+Sau khi tải về và giải nén, mở [docs/24-sections.html](docs/24-sections.html) bằng trình duyệt để xem đủ các khối. Giữ nguyên cấu trúc thư mục để tải ảnh, CSS và JavaScript. Biểu mẫu minh họa bị khóa. [Xem thư viện trong admin](docs/library.png).
+
+- Vào **Trang đích → Bố cục trang → Thêm khối**. Chọn trong 20 loại khối có thể lặp, kéo thả hoặc dùng mũi tên, bật tắt và nhân bản. Bốn phần dùng chung là đầu trang, mở đầu, biểu mẫu và chân trang.
+- Đặt form ở phần mở đầu hoặc cuối trang. Chọn yêu cầu email, điện thoại hoặc cả hai. Tùy chỉnh thông báo sau khi gửi. Mẫu Ebook ưu tiên email. Việc gửi tài liệu cho khách cần quy trình riêng.
+- Chọn **Xem thử** trước khi lưu, chuyển giữa kích thước máy tính, tablet và điện thoại. Nháp và các phiên bản V2 giữ thứ tự khối khi được mở lại. [Hướng dẫn sử dụng](assets/starter/HUONG-DAN.md#thư-viện-khối-v3).
+
+## Nâng cấp lên V3
 
 Từ bản mới giải nén, chạy `python3 scripts/install.py --update-kit` rồi `python3 scripts/install.py --check`. Trên Windows dùng `py -3`. Bộ cài chuyển bản skill cũ sang thư mục lpcrm-backup-* cạnh thư mục skills, giữ nguyên các bộ kỹ năng đã có và bổ sung phần thiếu. Lệnh cài mặc định vẫn giữ bản hiện có. Để cập nhật website đã tạo, sao lưu dữ liệu và đối chiếu mã tùy chỉnh theo [hướng dẫn vận hành](assets/starter/HUONG-DAN.md#vận-hành).
 
@@ -102,4 +112,4 @@ PHPMailer gửi thư qua TLS. Slim quản lý các route, middleware và kiểm 
 
 ## Thư viện đi kèm
 
-Giấy phép của Alpine, Vue, Tailwind, Inter và Lucide nằm trong [licenses](assets/starter/licenses). Thư viện PHP kèm giấy phép tương ứng trong `assets/vendor.zip`. Mỗi bộ skill tải về giữ thông tin giấy phép của repo gốc.
+Giấy phép của SortableJS, Alpine, Vue, Tailwind, Inter và Lucide nằm trong [licenses](assets/starter/licenses). Thư viện PHP kèm giấy phép tương ứng trong `assets/vendor.zip`. Mỗi bộ skill tải về giữ thông tin giấy phép của repo gốc.

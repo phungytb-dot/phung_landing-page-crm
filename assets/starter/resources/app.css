@@ -1,4 +1,5 @@
 @import "tailwindcss" source(none);
+@import "./sections.css";
 @source "./*.twig";
 @source "../public/app.js";
 :root {--ink:#10352f;--leaf:#d4fc7c;--paper:#f7f7ee;--dim:#50665e}

@@ -21,20 +21,21 @@
 <link rel="stylesheet" href="/app.css">
 <script defer src="/app.js"></script><script defer src="/alpine.js"></script>
 </head>
-<body class="site {{site.layout}} {{site.font}}" style="--ink:{{site.color}};--leaf:{{site.accent}}">
+<body class="site form-{{site.form_position}} {{site.layout}} {{site.font}}" style="--ink:{{site.color}};--leaf:{{site.accent}}">
 {% if preview %}<div class="preview-note">Xem trước bản nháp · Không thu dữ liệu <a href="/admin?tab=studio">Về trình chỉnh sửa →</a></div>{% endif %}
-<header class="wrap flex items-center justify-between gap-4 py-5">
+{% if banner %}{% include 'section.twig' with {part:banner,seq:0} %}{% endif %}
+{% if site.navigation!='off' %}<header data-section="header" class="wrap flex items-center justify-between gap-4 py-5">
 <a class="flex gap-2 items-center font-bold text-xl tracking-tight" href="{{preview?'#':'/'}}">
 {% if site.logo %}<img src="{{site.logo}}" alt="" width="40" height="40" class="object-contain">
 {% else %}<svg width="32" height="32" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><path d="M0 14h13L7 1h8l4 10L24 1h8l-8 14 8 1v6h-9l4 9h-8l-4-9-6 9H0l8-11H0z"/></svg>{% endif %}{{site.brand}}</a>
 {% block nav %}{% endblock %}
-</header>
+</header>{% endif %}
 <main>{% block main %}{% endblock %}</main>
-<footer class="wrap py-10 text-sm">
+<footer data-section="footer" class="wrap py-10 text-sm">
 <div class="flex gap-5 flex-wrap items-center"><strong>{{site.brand}}</strong>
-{% if site.phone %}<a href="tel:{{site.phone}}">Gọi {{site.phone}}</a>{% endif %}
+{% if site.footer_style=='full' %}{% if site.phone %}<a href="tel:{{site.phone}}">Gọi {{site.phone}}</a>{% endif %}
 {% if site.zalo %}<a href="https://zalo.me/{{site.zalo}}" rel="noopener noreferrer">Zalo</a>{% endif %}
-{% if site.facebook %}<a href="{{site.facebook}}" rel="noopener noreferrer">Facebook</a>{% endif %}
+{% if site.facebook %}<a href="{{site.facebook}}" rel="noopener noreferrer">Facebook</a>{% endif %}{% endif %}
 </div>
 {% if site.privacy %}<details id="privacy" class="mt-4"><summary>Chính sách bảo mật</summary><p class="mt-2 whitespace-pre-line">{{site.privacy}}</p></details>{% endif %}
 </footer>

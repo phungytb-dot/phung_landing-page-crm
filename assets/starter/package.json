@@ -1,8 +1,14 @@
 {
   "private": true,
   "scripts": {
-    "build": "tailwindcss -i resources/app.css -o public/app.css --minify && node -e \"require('fs').copyFileSync('node_modules/alpinejs/dist/cdn.min.js','public/alpine.js')\""
+    "build": "tailwindcss -i resources/app.css -o public/app.css --minify && node -e \"require('fs').copyFileSync('node_modules/alpinejs/dist/cdn.min.js','public/alpine.js');require('fs').copyFileSync('node_modules/sortablejs/Sortable.min.js','public/sortable.js')\""
   },
-  "dependencies": {"alpinejs": "^3.14.9"},
-  "devDependencies": {"tailwindcss": "^4.1.0", "@tailwindcss/cli": "^4.1.0"}
+  "dependencies": {
+    "alpinejs": "^3.14.9",
+    "sortablejs": "1.15.7"
+  },
+  "devDependencies": {
+    "@tailwindcss/cli": "^4.1.0",
+    "tailwindcss": "^4.1.0"
+  }
 }

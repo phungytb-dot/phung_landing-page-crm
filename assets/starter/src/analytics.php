@@ -63,7 +63,7 @@ function conditions(array $f,bool $views=false): array {
 function metrics(PDO $db,array $f): array {
     [$where,$args]=conditions($f);
     [$vw,$va]=conditions($f,true);
-    $stats=query($db,"SELECT COUNT(*) total,COUNT(DISTINCT phone) phones,
+    $stats=query($db,"SELECT COUNT(*) total,COUNT(DISTINCT NULLIF(phone,'')) phones,
         COUNT(CASE WHEN manual=0 THEN 1 END) forms,COUNT(CASE WHEN status='won' THEN 1 END) won,
         COALESCE(SUM(CASE WHEN status='won' THEN amount ELSE 0 END),0) revenue FROM leads$where",$args)->fetch();
     $stats['views']=(int)query($db,"SELECT SUM(hits) FROM pageviews$vw",$va)->fetchColumn();

@@ -14,8 +14,12 @@ final class Website {
             'description'=>$site['meta']?:$site['description'],'inLanguage'=>'vi',
             'publisher'=>['@type'=>'Organization','name'=>$site['brand']]];
         if ($site['domain']) $schema['url']=$site['domain'].'/';
+        $enabled=array_values(array_filter($site['sections'],fn($b)=>$b['active']));
+        $banner=($enabled[0]['type']??'')==='announcement'?array_shift($enabled):null;
+        $anchors=[];
+        foreach ($enabled as $i=>$section) $anchors[$section['type']]??='section-'.($i+1);
         $html=$this->twig->render('landing.twig',[
-            'site'=>$site,'preview'=>$preview,'pageId'=>$id,'blocks'=>explode(',',$site['visible']),
+            'site'=>$site,'preview'=>$preview,'pageId'=>$id,'blocks'=>$enabled,'banner'=>$banner,'anchors'=>$anchors,
             'schema'=>json_encode($schema,JSON_HEX_TAG|JSON_HEX_APOS|JSON_HEX_AMP|JSON_HEX_QUOT|JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES)
         ]);
         $r->getBody()->write($html);
@@ -46,12 +50,18 @@ final class Website {
             return result($r,422,'Sự kiện không hợp lệ.');
         return $r->withStatus(204);
     }
+    public function inspect(Request $req,Response $r): Response {
+        try {
+            $draft=$this->content->validate((array)$req->getParsedBody(),false);
+            return $this->render($r->withHeader('X-Robots-Tag','noindex, nofollow'),$draft,true);
+        } catch (\InvalidArgumentException $e) {return result($r,422,$e->getMessage());}
+    }
     public function save(Request $req,Response $r): Response {
         $p=(array)$req->getParsedBody();
         $action=field($p,'action');
         try {
             if (!in_array($action,['draft','publish','restore'],true)) throw new \InvalidArgumentException('Chọn thao tác lưu.');
-            $data=$action==='restore'?$this->content->version((int)field($p,'version')):$this->content->validate($p);
+            $data=$action==='restore'?$this->content->version((int)field($p,'version')):$this->content->validate($p,$action==='publish');
             $this->content->save($data,$action==='publish',(int)field($p,'revision'));
         } catch (\InvalidArgumentException $e){return result($r,422,$e->getMessage());}
         return backToList($req,$r,match($action){

@@ -4,7 +4,7 @@
 <div class="line"><h2>{{id=='new'?'Thêm khách hàng':'Hồ sơ khách hàng'}}</h2><button type="button" class="sq" data-close aria-label="Đóng">{{ui.icon('x')}}</button></div>
 {% if id!='new' %}
 <div class="contact"><strong>{{l.name}}</strong>
-<div class="flex gap-3 flex-wrap"><a href="tel:{{l.phone}}" class="link">{{ui.icon('phone')}}{{l.phone}}</a>
+<div class="flex gap-3 flex-wrap">{% if l.phone %}<a href="tel:{{l.phone}}" class="link">{{ui.icon('phone')}}{{l.phone}}</a>{% endif %}
 {% if l.email %}<a class="link" href="mailto:{{l.email}}">{{ui.icon('mail')}}{{l.email}}</a>{% endif %}</div>
 <p class="muted">{{l.created_at|date('d/m/Y H:i','Asia/Ho_Chi_Minh')}} · {{l.utm_source ?: 'Không gắn UTM'}}</p>
 <details><summary>Thông tin chiến dịch</summary>
@@ -15,7 +15,7 @@
 {{ui.csrf(csrf)}}
 <fieldset class="grid gap-4" {{trash?'disabled'}}>
 <label>Họ tên<input name="name" required maxlength="100" value="{{l.name}}"></label>
-<label>Điện thoại<input name="phone" type="tel" required maxlength="24" value="{{l.phone}}"></label>
+<small>Điền ít nhất một số điện thoại hoặc email.</small><label>Điện thoại<input name="phone" type="tel" maxlength="24" value="{{l.phone}}"></label>
 <label>Email<input name="email" type="email" maxlength="254" value="{{l.email}}"></label>
 <label>Lời nhắn<textarea name="message" rows="2" maxlength="1500">{{l.message}}</textarea></label>
 <label>Trạng thái<select name="status">{% for key,v in states %}<option value="{{key}}" {{l.status==key?'selected'}}>{{v}}</option>{% endfor %}</select></label>

@@ -33,3 +33,20 @@ if(leadForm?.elements.page_id?.value){
   leadForm.addEventListener('input',()=>record('start'),{once:true})
   for(const link of document.querySelectorAll('a[href="#dang-ky"]')) link.addEventListener('click',()=>record('click'),{once:true})
 }
+
+const lightbox=document.getElementById('lightbox')
+if(lightbox){
+  document.querySelectorAll('.enlarge').forEach(trigger=>trigger.onclick=()=>{
+    const thumb=trigger.querySelector('img')
+    const large=lightbox.querySelector('img')
+    large.src=thumb.src
+    large.alt=thumb.alt
+    lightbox.querySelector('p').textContent=thumb.alt
+    lightbox.showModal()
+  })
+  lightbox.querySelector('button').onclick=()=>lightbox.close()
+  lightbox.addEventListener('click',e=>{if(e.target===lightbox)lightbox.close()})
+}
+document.querySelectorAll('.reveal + input[type=range]').forEach(slider=>{
+  slider.oninput=()=>slider.previousElementSibling.style.setProperty('--cut',slider.value+'%')
+})

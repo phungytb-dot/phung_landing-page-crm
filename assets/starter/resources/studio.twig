@@ -1,22 +1,32 @@
 {% import 'ui.twig' as ui %}
-<form id="studio" class="studio" data-source="{{draft|json_encode}}" data-presets="{{presets|json_encode}}" action="{{url_for('studio.save')}}" method="post" data-save>
+<form id="studio" class="studio" data-catalog="{{catalog|json_encode}}" data-inspect="{{url_for('studio.inspect')}}" data-presets="{{presets|json_encode}}" action="{{url_for('studio.save')}}" method="post" data-save>
 {{ui.csrf(csrf)}}<input type="hidden" name="revision" value="{{revision}}">
 <div class="box pbox studio-edit">
 <div class="line"><h2>Trình chỉnh sửa</h2>{{ui.state(hasDraft?'later':'won',hasDraft?'Có bản nháp':'Đang hiển thị')}}</div>
 <div class="studio-tabs" role="group" aria-label="Chọn phần chỉnh sửa">
-{% for key,title in {'copy':'Nội dung','design':'Giao diện','blocks':'Các mục','seo':'SEO','contact':'Liên hệ'} %}<button type="button" data-pane="{{key}}">{{title}}</button>{% endfor %}
+{% for key,title in {'copy':'Nội dung','design':'Giao diện','blocks':'Bố cục trang','form':'Biểu mẫu','seo':'SEO','contact':'Liên hệ'} %}<button type="button" data-pane="{{key}}">{{title}}</button>{% endfor %}
 </div>
 <div data-panel="copy">
 <div class="template-bar"><label>Mẫu theo ngành<select id="preset"><option value="">Chọn mẫu nội dung</option>{% for preset in presets %}<option value="{{loop.index0}}">{{preset.name}}</option>{% endfor %}</select></label><button type="button" class="btn" id="use-preset">Dùng mẫu</button></div>
 {% for key,label in {'brand':'Thương hiệu','intro':'Dòng giới thiệu','headline':'Tiêu đề chính','highlight':'Phần nhấn mạnh'} %}
 <label>{{label}}<input name="{{key}}" value="{{draft[key]}}" maxlength="{{key=='brand'?60:(key=='intro'?80:100)}}"></label>{% endfor %}
 <label>Mô tả<textarea name="description" rows="3" maxlength="600">{{draft.description}}</textarea></label>
+</div>
+<div data-panel="form" hidden>
+<label>Vị trí biểu mẫu<select name="form_position"><option value="hero">Trong phần mở đầu</option><option value="bottom" {{draft.form_position=='bottom'?'selected'}}>Cuối trang, trước chân trang</option></select></label>
+<label>Kênh liên hệ bắt buộc<select name="contact_mode">
+{% for key,label in {'phone':'Điện thoại','email':'Email','both':'Điện thoại và email'} %}<option value="{{key}}" {{draft.contact_mode==key?'selected'}}>{{label}}</option>{% endfor %}
+</select></label>
+<label>Trường lời nhắn<select name="show_message"><option value="yes">Hiện, không bắt buộc</option><option value="no" {{draft.show_message=='no'?'selected'}}>Ẩn</option></select></label>
 <div class="mail-pair"><label>Tiêu đề biểu mẫu<input name="form_title" value="{{draft.form_title}}" maxlength="100"></label>
 <label>Nút đăng ký<input name="cta" value="{{draft.cta}}" maxlength="55"></label></div>
+<label>Thông báo khi gửi thành công<textarea name="success" rows="3" maxlength="350">{{draft.success}}</textarea></label>
+<small>Khách nhận thông báo trên trang. SMTP hiện gửi đến quản trị viên. Hãy nêu rõ bước tiếp theo.</small>
 <label>Đồng ý liên hệ<textarea name="purpose" maxlength="500">{{draft.purpose}}</textarea></label>
 </div>
 <div data-panel="design" hidden>
-<div class="mail-pair"><label>Bố cục<select name="layout">{% for k,v in {'split':'Biểu mẫu bên phải','reverse':'Biểu mẫu bên trái','center':'Xếp dọc, căn giữa'} %}<option value="{{k}}" {{draft.layout==k?'selected'}}>{{v}}</option>{% endfor %}</select></label>
+<label>Đầu trang<select name="navigation">{% for k,label in {'full':'Logo, điều hướng và nút','compact':'Logo và nút','off':'Ẩn đầu trang'} %}<option value="{{k}}" {{draft.navigation==k?'selected'}}>{{label}}</option>{% endfor %}</select></label>
+<div class="mail-pair"><label>Bố cục<select name="layout">{% for k,v in {'split':'Biểu mẫu hoặc ảnh bên phải','reverse':'Biểu mẫu hoặc ảnh bên trái','center':'Xếp dọc, căn giữa'} %}<option value="{{k}}" {{draft.layout==k?'selected'}}>{{v}}</option>{% endfor %}</select></label>
 <label>Kiểu chữ<select name="font"><option value="editorial">Kết hợp serif</option><option value="modern" {{draft.font=='modern'?'selected'}}>Hiện đại</option></select></label></div>
 <div class="grid grid-cols-2 gap-4"><label>Nền tối<input type="color" name="color" value="{{draft.color}}"></label><label>Màu nhấn<input type="color" name="accent" value="{{draft.accent}}"></label></div>
 {% for k,label in {'image':'Ảnh chính và ảnh chia sẻ','logo':'Logo','icon':'Favicon'} %}
@@ -26,16 +36,31 @@
 <label>Liên kết video<input name="video" value="{{draft.video}}" placeholder="https://..."></label>
 </div>
 <div data-panel="blocks" hidden>
-<p class="muted">Bật từng mục và dùng mũi tên để chọn thứ tự hiển thị.</p>
-<input name="visible" type="hidden" value="{{draft.visible}}">
+<input type="hidden" name="sections" value="{{draft.sections|json_encode}}">
+<div class="line"><strong id="block-count" aria-live="polite"></strong><button class="btn primary" id="add-block" type="button">+ Thêm khối</button></div>
+<small>Kéo tay nắm hoặc dùng mũi tên để sắp xếp. Chọn tên khối để biên tập. Thông báo ở vị trí đầu tiên sẽ nằm trên thanh điều hướng.</small>
+<div class="fixed-links"><button type="button" data-jump="design">Đầu trang</button><button type="button" data-jump="copy">Mở đầu</button><button type="button" data-jump="form">Biểu mẫu</button><button type="button" data-jump="contact">Chân trang</button></div>
 <div id="block-order"></div>
-<label>Tiêu đề phần lợi ích<input name="section" value="{{draft.section}}" maxlength="120"></label>
-{% for k,label in {'benefits':'Lợi ích','faq':'Câu hỏi thường gặp'} %}
-<div><div class="line"><strong>{{label}}</strong><button type="button" class="btn" data-add="{{k}}">+ Thêm mục</button></div><div id="{{k}}-list"></div></div>
-{% endfor %}
-<label>Giá hoặc tiêu đề ưu đãi<input name="price" value="{{draft.price}}" maxlength="70"></label>
-<label>Nội dung ưu đãi<textarea name="offer" maxlength="500">{{draft.offer}}</textarea></label>
+<button type="button" class="btn" id="add-bottom">+ Mở thư viện 24 loại khối</button>
 </div>
+<dialog id="library" class="library">
+<div class="line"><h2>Thư viện khối</h2><button type="button" class="sq" data-close aria-label="Đóng thư viện">{{ui.icon('x')}}</button></div>
+<p class="muted">20 loại khối nội dung và 4 phần dùng chung</p>
+<label class="search-blocks">Tìm trong thư viện<input type="search" id="block-search" placeholder="Ví dụ · Đánh giá, ảnh, quy trình"></label>
+<div class="library-grid">
+{% for k,info in catalog %}
+<button type="button" data-kind="{{k}}"><span>{{'%02d'|format(loop.index)}}</span><strong>{{info[0]}}</strong><small>{{info[1]}}</small></button>
+{% endfor %}
+{% for k,name in {'design':'Đầu trang','copy':'Mở đầu','form':'Biểu mẫu','contact':'Chân trang'} %}
+<button type="button" data-jump="{{k}}"><span>↗</span><strong>{{name}}</strong><small>Chỉnh phần dùng chung</small></button>{% endfor %}
+</div><p id="no-match" hidden>Không tìm thấy khối.</p>
+</dialog>
+<dialog id="inspect" class="inspect">
+<div class="line"><strong>Xem thử</strong><div class="tools">
+{% for k,label in {'100%':'Máy tính','768px':'Tablet','390px':'Điện thoại'} %}<button type="button" class="btn" data-width="{{k}}">{{label}}</button>{% endfor %}</div>
+<button type="button" data-close class="sq" aria-label="Đóng xem thử">{{ui.icon('x')}}</button></div>
+<iframe title="Xem thử nội dung chưa lưu" sandbox="allow-scripts"></iframe>
+</dialog>
 <div data-panel="seo" hidden>
 <label>Tên miền công khai<input name="domain" placeholder="https://example.com" value="{{draft.domain}}"></label>
 <small>Để trống khi đang thử nghiệm. Khi điền tên miền HTTPS và xuất bản, trang sẽ cho phép lập chỉ mục.</small>
@@ -45,20 +70,22 @@
 <div class="flex gap-5"><a href="/robots.txt" class="link" target="_blank">robots.txt ↗</a><a class="link" href="/sitemap.xml" target="_blank">sitemap.xml ↗</a></div>
 </div>
 <div data-panel="contact" hidden>
+<label>Chân trang<select name="footer_style"><option value="full">Thương hiệu, liên hệ và chính sách</option><option value="compact" {{draft.footer_style=='compact'?'selected'}}>Thương hiệu và chính sách</option></select></label>
 <label>Hotline<input name="phone" value="{{draft.phone}}" type="tel"></label>
 <label>Số Zalo<input name="zalo" value="{{draft.zalo}}" type="tel"></label>
 <label>Facebook<input name="facebook" value="{{draft.facebook}}" placeholder="https://..."></label>
 <label>Chính sách bảo mật<textarea rows="8" name="privacy" maxlength="1500">{{draft.privacy}}</textarea></label>
 </div>
 <div class="studio-actions"><p role="alert" class="danger"></p><div class="tools">
+<button type="button" class="btn" id="inspect-now">Xem thử</button>
 <button class="btn" name="action" value="draft">Lưu nháp</button>
 <button class="btn primary" name="action" value="publish">Xuất bản {{ui.icon('arrow-up-right')}}</button></div></div>
 </div>
 <div class="grid gap-4 content-start min-w-0">
 <div class="box pbox">
-<div class="line"><h2>Xem nhanh</h2><a class="link" href="{{url_for('studio.preview')}}" target="_blank" rel="noopener">Xem bản đã lưu ↗</a></div>
+<div class="line"><h2>Xem nhanh mở đầu</h2><a class="link" href="{{url_for('studio.preview')}}" target="_blank" rel="noopener">Xem bản đã lưu ↗</a></div>
 <div class="mock"><div class="mock-brand"></div><div class="mock-inner"><div><small></small><h3></h3><em></em><p></p></div><div class="mock-form"><b></b><i></i><i></i><span></span></div></div></div>
-<p class="muted" id="draft-state" aria-live="polite">Lưu nháp để xem đầy đủ trước khi xuất bản.</p>
+<p class="muted" id="draft-state" aria-live="polite">Chọn Xem thử để kiểm tra toàn trang trước khi lưu.</p>
 </div>
 <section class="box pbox"><h2>Lịch sử xuất bản</h2>
 {% for item in history %}<div class="mail-log line"><span>#{{item.id}} · {{item.created_at|date('d/m/Y H:i','Asia/Ho_Chi_Minh')}}</span>
@@ -67,4 +94,6 @@
 </section>
 </div>
 </form>
+<script defer src="/sortable.js"></script>
+<script defer src="/builder.js"></script>
 <script defer src="/studio.js"></script>

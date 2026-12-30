@@ -50,6 +50,7 @@ $app->group('/admin',function($group) use($db,$view,$states,$store,$hash,$smtp,$
         return backToList($req,$r,$active?'Đã tắt xác thực hai bước':'Đã bật xác thực hai bước','settings');
     })->setName('admin.factor');
     $group->get('/preview',[\Phung\Website::class,'preview'])->setName('studio.preview');
+    $group->post('/inspect',[\Phung\Website::class,'inspect'])->setName('studio.inspect');
     $group->post('/content',[\Phung\Website::class,'save'])->setName('studio.save');
     $group->post('/media',[\Phung\Website::class,'media'])->setName('studio.media');
     $group->post('/spend',[\Phung\Website::class,'spend'])->setName('reports.spend');
